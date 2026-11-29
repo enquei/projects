@@ -57,9 +57,10 @@
 			rel="stylesheet"
 			href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Serif:wght@600&display=swap"
 		/>
-		<link rel="stylesheet" href="assets/css/tokens.css" />
-		<link rel="stylesheet" href="assets/css/style.css" />
-		<script src="assets/js/app.js" defer></script>
+		<!-- ?v= đổi mỗi khi sửa CSS/JS để trình duyệt không dùng bản cũ trong bộ nhớ đệm. -->
+		<link rel="stylesheet" href="assets/css/tokens.css?v=20261130" />
+		<link rel="stylesheet" href="assets/css/style.css?v=20261130" />
+		<script src="assets/js/app.js?v=20261130" defer></script>
 	</head>
 	<body>
 		<a class="skip-link" href="#main" data-i18n="skipLink">Chuyển đến nội dung chính</a>
@@ -125,7 +126,6 @@
 		<template id="card-template">
 			<li>
 				<article class="card">
-					<img class="card-thumb" alt="" width="960" height="540" loading="lazy" decoding="async" />
 					<div class="card-top">
 						<span class="card-icon"><svg class="icon" aria-hidden="true"><use /></svg></span>
 						<span class="card-category"></span>
