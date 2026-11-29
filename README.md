@@ -16,7 +16,7 @@ More will come over time. Thanks for stopping by.
 
 ## Using these projects
 
-You're welcome to use the tools and pages for your own learning and work, and to share links to them. Everything here is © enquei, all rights reserved, so please ask before copying, editing or republishing any of the code or content.
+You're welcome to use the tools and pages for your own learning and work, and to share links to them. Everything here is © 2026 Enquei, all rights reserved, so please ask before copying, editing or republishing any of the code or content.
 
 I made these with help from AI tools, so mistakes can happen. Use them as a reference, not as the final word.
 
