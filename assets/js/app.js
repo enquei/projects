@@ -113,9 +113,18 @@ function createCard(app, index) {
 	const item = els.template.content.firstElementChild.cloneNode(true);
 	const card = item.querySelector('.card');
 	card.style.setProperty('--i', index);
-	const thumb = item.querySelector('.card-thumb');
-	if (app.thumbnail) thumb.src = app.thumbnail;
-	else thumb.remove();
+	// Ảnh tạo bằng JS (không để sẵn trong template) để HTML mới + JS cũ trong bộ nhớ đệm không hiện ảnh lỗi.
+	if (app.thumbnail) {
+		const thumb = document.createElement('img');
+		thumb.className = 'card-thumb';
+		thumb.src = app.thumbnail;
+		thumb.alt = '';
+		thumb.width = 960;
+		thumb.height = 540;
+		thumb.loading = 'lazy';
+		thumb.decoding = 'async';
+		card.prepend(thumb);
+	}
 	item.querySelector('use').setAttribute('href', `${ICONS}#${app.icon || 'list-checks'}`);
 	item.querySelector('.card-category').textContent = categoryLabel(app.category);
 	item.querySelector('.card-description').textContent = pick(app.description);
