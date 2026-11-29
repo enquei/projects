@@ -2,15 +2,15 @@
 
 Simple web tools and learning pages I've made and want to share.
 
-**[enquei.com](https://enquei.com)**
+**[enquei.com/projects](https://enquei.com/projects/)**
 
 ## What's here
 
-- **[TASKING](https://enquei.com/tasking/)**: turn a rough request into a clear prompt for AI.
-- **[Everyday Verbs](https://enquei.com/everyday-verbs/)**: learn English verbs through short animated scenes.
-- **[Everyday Prepositions](https://enquei.com/everyday-prepositions/)**: learn English prepositions the same way.
-- **[120 Latin & Greek Roots](https://enquei.com/latin-greek-roots/)**: learn word roots with photos and audio.
-- **[Seeing 4D in Six Steps](https://enquei.com/seeing-4d/)**: get a feel for four-dimensional space through slices, shadows and nets.
+- **[TASKING](https://enquei.com/projects/tasking/)**: turn a rough request into a clear prompt for AI.
+- **[Everyday Verbs](https://enquei.com/projects/everyday-verbs/)**: learn English verbs through short animated scenes.
+- **[Everyday Prepositions](https://enquei.com/projects/everyday-prepositions/)**: learn English prepositions the same way.
+- **[120 Latin & Greek Roots](https://enquei.com/projects/latin-greek-roots/)**: learn word roots with photos and audio.
+- **[Seeing 4D in Six Steps](https://enquei.com/projects/seeing-4d/)**: get a feel for four-dimensional space through slices, shadows and nets.
 
 More will come over time. Thanks for stopping by.
 

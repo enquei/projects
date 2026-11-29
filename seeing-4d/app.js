@@ -11,7 +11,7 @@
 
   /* ================= Ngôn ngữ: định dạng số ================= */
   const LANG_KEY = 'enquei-lang';
-  const CANONICAL = 'https://enquei.com/seeing-4d/';
+  const CANONICAL = 'https://enquei.com/projects/seeing-4d/';
   let lang = CONTENT[document.documentElement.lang] ? document.documentElement.lang : 'vi';
   const ui = () => CONTENT[lang].ui;
 
