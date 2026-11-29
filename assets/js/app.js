@@ -3,7 +3,9 @@
 // apps.json có dạng { "categories": {...}, "apps": [...] }.
 // - categories: khóa danh mục → nhãn, ví dụ "ai": { "vi": "Làm việc với AI", "en": "Working with AI" }.
 // - apps: mỗi mục gồm id, title, description, category (khóa trong categories), lang (các ngôn ngữ dự án được viết, ví dụ ["vi"]),
-//   icon, featured, url.
+//   icon, featured, url, thumbnail.
+// - thumbnail: đường dẫn ảnh 16:9 (960x540, WebP) trong assets/thumbnails/, chụp từ chính trang dự án.
+//   Ảnh chỉ để trang trí (alt rỗng) vì tên dự án đã nằm ngay dưới. Không khai báo thì thẻ không có ảnh.
 // - lang quyết định dự án hiện ở bản ngôn ngữ nào: chỉ hiện khi lang chứa ngôn ngữ giao diện đang chọn. Chủ đề không còn dự án
 //   thì ẩn khỏi bộ lọc. Mục không khai báo lang được coi là dùng được ở mọi ngôn ngữ. Nếu lang chỉ có một phần tử,
 //   link của thẻ được đặt hreflang theo phần tử đó.
@@ -111,6 +113,9 @@ function createCard(app, index) {
 	const item = els.template.content.firstElementChild.cloneNode(true);
 	const card = item.querySelector('.card');
 	card.style.setProperty('--i', index);
+	const thumb = item.querySelector('.card-thumb');
+	if (app.thumbnail) thumb.src = app.thumbnail;
+	else thumb.remove();
 	item.querySelector('use').setAttribute('href', `${ICONS}#${app.icon || 'list-checks'}`);
 	item.querySelector('.card-category').textContent = categoryLabel(app.category);
 	item.querySelector('.card-description').textContent = pick(app.description);

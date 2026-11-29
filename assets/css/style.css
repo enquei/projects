@@ -283,6 +283,20 @@ main {
 	transition: border-color var(--bh-dur-fast) var(--bh-ease-out);
 }
 
+/* Ảnh 16:9 tràn sát mép trên của thẻ */
+.card-thumb {
+	display: block;
+	width: calc(100% + 2 * var(--bh-space-5));
+	max-width: none;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	margin: calc(-1 * var(--bh-space-5)) calc(-1 * var(--bh-space-5)) var(--bh-space-2);
+	border-bottom: var(--bh-border-width) solid var(--bh-color-border);
+	border-radius: var(--bh-radius) var(--bh-radius) 0 0;
+	object-fit: cover;
+	background: var(--bh-color-secondary);
+}
+
 .card-top {
 	display: flex;
 	align-items: center;
