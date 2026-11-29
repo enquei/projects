@@ -10,7 +10,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const term = k => `<span class="term" data-term="${esc(k)}">${esc(k)}</span>`;
 
 const LANG_KEY = "enquei-lang";
-const CANONICAL = "https://enquei.github.io/projects/tasking/";
+const CANONICAL = "https://enquei.com/tasking/";
 let lang = CONTENT[document.documentElement.lang] ? document.documentElement.lang : "vi";
 const C = () => CONTENT[lang];
 const U = () => CONTENT[lang].ui;

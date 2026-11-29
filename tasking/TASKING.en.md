@@ -110,4 +110,4 @@ If the Owner is not technical, give the same five points in plain words, without
 4. **Security:** Access, process, and share data only within the permitted scope. Minimize sensitive data. Sending data outside without permission requires the Owner's prior approval (rule 4).
 
 ---
-TASKING v1.4.1 · Author: Enquei · © 2026 Enquei. All rights reserved. · <https://enquei.github.io/projects/tasking/?lang=en>
+TASKING v1.4.1 · Author: Enquei · © 2026 Enquei. All rights reserved. · <https://enquei.com/tasking/?lang=en>
