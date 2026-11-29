@@ -16,7 +16,8 @@
       "lang": ["vi", "en"],
       "icon": "list-checks",
       "featured": true,
-      "url": "tasking/"
+      "url": "tasking/",
+      "thumbnail": "assets/thumbnails/tasking.webp"
     },
     {
       "id": "everyday-verbs",
@@ -29,7 +30,8 @@
       "lang": ["vi"],
       "icon": "person-simple-run",
       "featured": false,
-      "url": "everyday-verbs/"
+      "url": "everyday-verbs/",
+      "thumbnail": "assets/thumbnails/everyday-verbs.webp"
     },
     {
       "id": "everyday-prepositions",
@@ -42,7 +44,8 @@
       "lang": ["vi"],
       "icon": "map-pin-line",
       "featured": false,
-      "url": "everyday-prepositions/"
+      "url": "everyday-prepositions/",
+      "thumbnail": "assets/thumbnails/everyday-prepositions.webp"
     },
     {
       "id": "latin-greek-roots",
@@ -58,7 +61,8 @@
       "lang": ["vi"],
       "icon": "plant",
       "featured": false,
-      "url": "latin-greek-roots/"
+      "url": "latin-greek-roots/",
+      "thumbnail": "assets/thumbnails/latin-greek-roots.webp"
     },
     {
       "id": "seeing-4d",
@@ -74,7 +78,8 @@
       "lang": ["vi", "en"],
       "icon": "cube",
       "featured": false,
-      "url": "seeing-4d/"
+      "url": "seeing-4d/",
+      "thumbnail": "assets/thumbnails/seeing-4d.webp"
     }
   ]
 }
