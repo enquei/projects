@@ -9,7 +9,7 @@ const CONTENT = {
     ui: {
       langName: 'Tiếng Việt',
       pageTitle: 'Hình dung 4D qua 6 bước',
-      metaDescription: 'Hình dung không gian bốn chiều qua lát cắt, bóng chiếu và hình trải, với tesseract xoay được và phòng bốn camera 4D ảo. Tác giả Anh.',
+      metaDescription: 'Hình dung không gian bốn chiều qua lát cắt, bóng chiếu và hình trải, với tesseract xoay được và phòng bốn camera 4D ảo. Tác giả Enquei.',
       collapseSidebar: 'Thu gọn thanh bên',
       expandSidebar: 'Mở rộng thanh bên',
       closeMenu: 'Đóng mục lục',

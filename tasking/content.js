@@ -13,7 +13,7 @@ const CONTENT = {
   vi: {
     ui: {
       pageTitle: 'TASKING',
-      metaDescription: 'TASKING: biến yêu cầu thô thành prompt rõ ràng cho AI. Tác giả Anh.',
+      metaDescription: 'TASKING: biến yêu cầu thô thành prompt rõ ràng cho AI. Tác giả Enquei.',
       brandLabel: 'TASKING, về ô Thử ngay',
       tocLabel: 'Mục lục',
       nav: { try: 'Thử ngay', compare: 'Trước & sau', templates: 'Mẫu prompt', usage: 'Cách dùng', letters: 'Bảy chữ', about: 'Về TASKING' },
