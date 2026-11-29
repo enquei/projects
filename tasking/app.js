@@ -1,6 +1,6 @@
 /* Trang TASKING, song ngữ VI/EN.
    - Nội dung hai ngôn ngữ nằm trong content.js (CONTENT.vi, CONTENT.en); file này chỉ chứa logic.
-   - Ngôn ngữ do script nhỏ trong <head> chọn (?lang=, rồi localStorage 'byherk-lang' dùng chung với trang danh mục, rồi
+   - Ngôn ngữ do script nhỏ trong <head> chọn (?lang=, rồi localStorage 'enquei-lang' dùng chung với trang danh mục, rồi
      ngôn ngữ trình duyệt) và ghi vào html lang. File này đọc lại từ đó.
    - Bản Instructions nằm ở TASKING.vi.md (VI) và TASKING.en.md (EN), nạp bằng fetch theo ngôn ngữ đang chọn. */
 
@@ -9,8 +9,8 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const term = k => `<span class="term" data-term="${esc(k)}">${esc(k)}</span>`;
 
-const LANG_KEY = "byherk-lang";
-const CANONICAL = "https://byherk.github.io/projects/tasking/";
+const LANG_KEY = "enquei-lang";
+const CANONICAL = "https://enquei.github.io/projects/tasking/";
 let lang = CONTENT[document.documentElement.lang] ? document.documentElement.lang : "vi";
 const C = () => CONTENT[lang];
 const U = () => CONTENT[lang].ui;

@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
 Seeing 4D in Six Steps (Hình dung 4D qua 6 bước): an interactive, bilingual (VI/EN) lesson on four-dimensional space through slices, projections and nets.
-Author: HerK, 2026.
-AI assistance: made with AI tools under HerK's direction. AI-assisted content may contain errors; the page is provided as is, for reference only, without warranty.
-Copyright (c) 2026 HerK. All rights reserved. See LICENSE in the repository root.
+Author: Anh, 2026.
+AI assistance: made with AI tools under Anh's direction. AI-assisted content may contain errors; the page is provided as is, for reference only, without warranty.
+Copyright (c) 2026 Anh. All rights reserved. See LICENSE in the repository root.
 Fonts: none loaded; the page uses the system font stack.
 Self-contained: every figure is inline SVG or drawn on canvas by the page's own code; no external file, library or network request.
 Text: Vietnamese is written in this file; English and all text that changes at run time live in content.js.
@@ -13,9 +13,9 @@ Text: Vietnamese is written in this file; English and all text that changes at r
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#091524">
-<meta name="author" content="HerK">
+<meta name="author" content="Anh">
 <title>Hình dung 4D qua 6 bước</title>
-<meta name="description" content="Hình dung không gian bốn chiều qua lát cắt, bóng chiếu và hình trải, với tesseract xoay được và phòng bốn camera 4D ảo. Tác giả HerK.">
+<meta name="description" content="Hình dung không gian bốn chiều qua lát cắt, bóng chiếu và hình trải, với tesseract xoay được và phòng bốn camera 4D ảo. Tác giả Anh.">
 <!-- Chọn ngôn ngữ trước khi vẽ trang: ?lang=vi|en, rồi lựa chọn đã lưu (khóa dùng chung với trang danh mục), rồi ngôn ngữ trình duyệt. -->
 <script>
 (function () {
@@ -26,7 +26,7 @@ Text: Vietnamese is written in this file; English and all text that changes at r
   } catch (e) {}
   if (!lang) {
     try {
-      var saved = localStorage.getItem('byherk-lang');
+      var saved = localStorage.getItem('enquei-lang');
       if (saved === 'vi' || saved === 'en') lang = saved;
     } catch (e) {}
   }
@@ -40,10 +40,10 @@ Text: Vietnamese is written in this file; English and all text that changes at r
   document.documentElement.lang = lang;
 })();
 </script>
-<link rel="canonical" href="https://byherk.github.io/projects/seeing-4d/">
-<link rel="alternate" hreflang="vi" href="https://byherk.github.io/projects/seeing-4d/">
-<link rel="alternate" hreflang="en" href="https://byherk.github.io/projects/seeing-4d/?lang=en">
-<link rel="alternate" hreflang="x-default" href="https://byherk.github.io/projects/seeing-4d/">
+<link rel="canonical" href="https://enquei.github.io/projects/seeing-4d/">
+<link rel="alternate" hreflang="vi" href="https://enquei.github.io/projects/seeing-4d/">
+<link rel="alternate" hreflang="en" href="https://enquei.github.io/projects/seeing-4d/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://enquei.github.io/projects/seeing-4d/">
 <link rel="stylesheet" href="style.css">
 <script src="content.js" defer></script>
 <script src="app.js" defer></script>
@@ -452,9 +452,9 @@ Text: Vietnamese is written in this file; English and all text that changes at r
 </main>
 
 <footer class="footer"><div class="container">
-  <div class="credit-box"><div class="credit-head"><span>© 2026 HerK</span><button class="credit-toggle" type="button" aria-expanded="true" aria-controls="credit-body" aria-label="Thu gọn" title="Thu gọn"><span class="credit-chevron" aria-hidden="true"></span></button></div>
+  <div class="credit-box"><div class="credit-head"><span>© 2026 Anh</span><button class="credit-toggle" type="button" aria-expanded="true" aria-controls="credit-body" aria-label="Thu gọn" title="Thu gọn"><span class="credit-chevron" aria-hidden="true"></span></button></div>
     <div id="credit-body">
-      <p data-i18n-html="creditNote">Bản quyền thuộc về HerK.<br>Nội dung có sử dụng công cụ AI hỗ trợ, có thể còn sai sót và chỉ mang tính tham khảo.<br>Không sao chép, đăng tải lại hoặc chỉnh sửa nội dung khi chưa có sự đồng ý bằng văn bản của tác giả.</p>
+      <p data-i18n-html="creditNote">Bản quyền thuộc về Anh.<br>Nội dung có sử dụng công cụ AI hỗ trợ, có thể còn sai sót và chỉ mang tính tham khảo.<br>Không sao chép, đăng tải lại hoặc chỉnh sửa nội dung khi chưa có sự đồng ý bằng văn bản của tác giả.</p>
       <p data-i18n="assumptions">Giả định của mô phỏng: hình học Euclid bốn chiều; khối cầu bán kính 1; tesseract có 16 đỉnh tại (±1, ±1, ±1, ±1); vật hình vòm là hợp của 129 khối cầu 4D bán kính 0,34; mọi hình chiếu đều là phép chiếu phối cảnh.</p>
       <p><span data-i18n="sources">Nguồn đối chiếu:</span> <a href="https://mathworld.wolfram.com/Tesseract.html" target="_blank" rel="noopener noreferrer">Wolfram MathWorld — Tesseract</a> · <a href="https://www.math.union.edu/~dpvc/math/4D/sphere-slice/welcome.html" target="_blank" rel="noopener noreferrer">Union College — Slices of spheres in 2D and 3D</a></p>
     </div>

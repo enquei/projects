@@ -10,12 +10,12 @@
 // - title và description: chuỗi (dùng chung cho mọi ngôn ngữ) hoặc { vi, en }; hàm pick() chọn đúng bản.
 // Thêm dự án mới: thêm một mục vào apps. Để "url" rỗng thì thẻ hiện "Sắp có" và không bấm được.
 //
-// Ngôn ngữ giao diện được chọn bởi script nhỏ trong <head> (URL ?lang, rồi 'byherk-lang', rồi ngôn ngữ trình duyệt)
+// Ngôn ngữ giao diện được chọn bởi script nhỏ trong <head> (URL ?lang, rồi 'enquei-lang', rồi ngôn ngữ trình duyệt)
 // và ghi vào html lang. File này chỉ đọc lại giá trị đó. Chữ giao diện nằm trong STRINGS.
 
 const STRINGS = {
 	vi: {
-		pageTitle: 'Dự án · byherk',
+		pageTitle: 'Dự án · enquei',
 		metaDescription: 'Công cụ nhỏ và trang học tương tác: làm việc với AI, học tiếng Anh, khám phá khoa học.',
 		skipLink: 'Chuyển đến nội dung chính',
 		intro: 'Những công cụ nhỏ và trang học tương tác, cho công việc lẫn việc học.',
@@ -40,7 +40,7 @@ const STRINGS = {
 		langName: 'Tiếng Việt',
 	},
 	en: {
-		pageTitle: 'Projects · byherk',
+		pageTitle: 'Projects · enquei',
 		metaDescription: 'Small tools and interactive learning pages, from working with AI to exploring science.',
 		skipLink: 'Skip to main content',
 		intro: 'Small tools and interactive learning pages, for work and for learning.',
@@ -68,7 +68,7 @@ const STRINGS = {
 
 const ICONS = 'assets/icons.svg';
 const ALL = 'all';
-const LANG_KEY = 'byherk-lang';
+const LANG_KEY = 'enquei-lang';
 // Ít dự án thì tìm kiếm và lọc chỉ thêm rối: dưới ngưỡng này khối .controls bị ẩn.
 const MIN_PROJECTS_FOR_CONTROLS = 6;
 

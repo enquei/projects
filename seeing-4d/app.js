@@ -10,8 +10,8 @@
   const TAU = Math.PI * 2, DEG = Math.PI / 180;
 
   /* ================= Ngôn ngữ: định dạng số ================= */
-  const LANG_KEY = 'byherk-lang';
-  const CANONICAL = 'https://byherk.github.io/projects/seeing-4d/';
+  const LANG_KEY = 'enquei-lang';
+  const CANONICAL = 'https://enquei.github.io/projects/seeing-4d/';
   let lang = CONTENT[document.documentElement.lang] ? document.documentElement.lang : 'vi';
   const ui = () => CONTENT[lang].ui;
 
@@ -480,7 +480,7 @@
 
   /* ================= Chân trang thu gọn ================= */
   const creditBox = document.querySelector('.credit-box'), creditBtn = creditBox.querySelector('.credit-toggle'), creditBody = $('credit-body');
-  const CREDIT_KEY = 'byherk-credit-collapsed';
+  const CREDIT_KEY = 'enquei-credit-collapsed';
   function renderCredit() {
     const collapsed = creditBox.classList.contains('is-collapsed'), label = collapsed ? ui().expand : ui().collapse;
     creditBody.hidden = collapsed;

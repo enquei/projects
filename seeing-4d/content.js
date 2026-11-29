@@ -9,7 +9,7 @@ const CONTENT = {
     ui: {
       langName: 'Tiếng Việt',
       pageTitle: 'Hình dung 4D qua 6 bước',
-      metaDescription: 'Hình dung không gian bốn chiều qua lát cắt, bóng chiếu và hình trải, với tesseract xoay được và phòng bốn camera 4D ảo. Tác giả HerK.',
+      metaDescription: 'Hình dung không gian bốn chiều qua lát cắt, bóng chiếu và hình trải, với tesseract xoay được và phòng bốn camera 4D ảo. Tác giả Anh.',
       collapseSidebar: 'Thu gọn thanh bên',
       expandSidebar: 'Mở rộng thanh bên',
       closeMenu: 'Đóng mục lục',
@@ -52,7 +52,7 @@ const CONTENT = {
     ui: {
       langName: 'English',
       pageTitle: 'Seeing 4D in Six Steps',
-      metaDescription: 'Get a feel for four-dimensional space through slices, shadows, and nets, with a tesseract you can rotate and a room of four virtual 4D cameras. By HerK.',
+      metaDescription: 'Get a feel for four-dimensional space through slices, shadows, and nets, with a tesseract you can rotate and a room of four virtual 4D cameras. By Anh.',
       collapseSidebar: 'Collapse sidebar',
       expandSidebar: 'Expand sidebar',
       closeMenu: 'Close contents',

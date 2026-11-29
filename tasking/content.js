@@ -13,7 +13,7 @@ const CONTENT = {
   vi: {
     ui: {
       pageTitle: 'TASKING',
-      metaDescription: 'TASKING: biến yêu cầu thô thành prompt rõ ràng cho AI. Tác giả HerK.',
+      metaDescription: 'TASKING: biến yêu cầu thô thành prompt rõ ràng cho AI. Tác giả Anh.',
       brandLabel: 'TASKING, về ô Thử ngay',
       tocLabel: 'Mục lục',
       nav: { try: 'Thử ngay', compare: 'Trước & sau', templates: 'Mẫu prompt', usage: 'Cách dùng', letters: 'Bảy chữ', about: 'Về TASKING' },
@@ -73,9 +73,9 @@ const CONTENT = {
       lettersNote: 'Bạn là người giao việc và duyệt kết quả. AI không được làm những điều bạn ghi ở Giới hạn, kể cả khi làm vậy nhanh hơn.',
       aboutTitle: 'TASKING đến từ đâu',
       aboutBody: '<p>Từng ý trong TASKING không mới. Bộ câu hỏi 5W-2H (Why, What, Where, When, Who, How, How much) có từ lâu trong quản lý chất lượng; TASKING đổi How much thành "thế nào là đạt" và đưa ngân sách vào Giới hạn. Tiêu chí "thế nào là xong" (Definition of done) và việc kiểm tra theo mức rủi ro cũng đã quen thuộc.</p><p>Phần riêng của TASKING là gom tất cả vào một trang ngắn, đọc là làm theo được. Bộ quy tắc đã được dùng cho tài liệu học, trang mô phỏng tương tác và dashboard.</p><p>Dùng thử mà thấy chỗ nào chưa ổn, bạn góp ý giúp qua LinkedIn của tác giả nhé.</p>',
-      footAuthor: 'Tác giả: <strong style="color:var(--ink)">HerK</strong>',
+      footAuthor: 'Tác giả: <strong style="color:var(--ink)">Anh</strong>',
       licenseTitle: 'Bản quyền',
-      licenseBody: '© 2026 HerK. Bản quyền thuộc về HerK.<br>Nội dung có sử dụng công cụ AI hỗ trợ, có thể còn sai sót và chỉ mang tính tham khảo.<br>Không sao chép, đăng tải lại hoặc chỉnh sửa TASKING khi chưa có sự đồng ý bằng văn bản của tác giả.',
+      licenseBody: '© 2026 Anh. Bản quyền thuộc về Anh.<br>Nội dung có sử dụng công cụ AI hỗ trợ, có thể còn sai sót và chỉ mang tính tham khảo.<br>Không sao chép, đăng tải lại hoặc chỉnh sửa TASKING khi chưa có sự đồng ý bằng văn bản của tác giả.',
       copied: 'Đã sao chép. Dán vào AI bạn dùng.',
       copiedBtn: 'Đã sao chép ✓',
       copyFailed: 'Chưa sao chép được. Chữ đã được bôi đen sẵn: bạn bấm Ctrl+C (Cmd+C trên Mac), hoặc nhấn giữ trên điện thoại.',
@@ -254,7 +254,7 @@ const CONTENT = {
   en: {
     ui: {
       pageTitle: 'TASKING',
-      metaDescription: 'TASKING turns a rough request into a clear prompt for AI. By HerK.',
+      metaDescription: 'TASKING turns a rough request into a clear prompt for AI. By Anh.',
       brandLabel: 'TASKING, back to Try it',
       tocLabel: 'Contents',
       nav: { try: 'Try it', compare: 'Before & after', templates: 'Templates', usage: 'How to use', letters: 'Seven letters', about: 'About' },
@@ -314,9 +314,9 @@ const CONTENT = {
       lettersNote: 'You hand off the task and approve the result. The AI must not do anything you list under Key limits, even if that would be faster.',
       aboutTitle: 'Where TASKING comes from',
       aboutBody: '<p>None of the ideas in TASKING are new. The 5W-2H questions (Why, What, Where, When, Who, How, How much) have long been used in quality management. TASKING turns How much into "what counts as done" and moves the budget under Key limits. A definition of done and risk-based review are familiar ideas too.</p><p>What TASKING adds is putting it all on one short page you can read and follow. The same rules have been used for learning materials, interactive simulations, and dashboards.</p><p>If you try it and something doesn’t work for you, tell the author on LinkedIn.</p>',
-      footAuthor: 'Author: <strong style="color:var(--ink)">HerK</strong>',
+      footAuthor: 'Author: <strong style="color:var(--ink)">Anh</strong>',
       licenseTitle: 'Copyright',
-      licenseBody: '© 2026 HerK. All rights reserved.<br>This content was created with the assistance of AI tools and may contain errors. It is provided for informational purposes only.<br>No part of TASKING may be reproduced, distributed, or modified without prior written permission.',
+      licenseBody: '© 2026 Anh. All rights reserved.<br>This content was created with the assistance of AI tools and may contain errors. It is provided for informational purposes only.<br>No part of TASKING may be reproduced, distributed, or modified without prior written permission.',
       copied: 'Copied. Paste it into your AI.',
       copiedBtn: 'Copied ✓',
       copyFailed: 'Couldn’t copy. The text is selected for you: press Ctrl+C (Cmd+C on a Mac), or press and hold on a phone.',
