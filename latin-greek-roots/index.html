@@ -23,7 +23,7 @@ Speech: browser Web Speech API (en-US).
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b07620;outline-offset:3px}
 .wrap{max-width:min(1500px,96vw);margin:auto;padding:24px 20px 60px}.brand{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--accent)}
 h1{font-size:clamp(28px,5vw,46px);line-height:1.12;margin:8px 0 12px;max-width:750px}.intro{color:var(--muted);margin:0 0 22px;max-width:750px}
-.workspace{--side-w:300px;display:grid;grid-template-columns:var(--side-w) 12px minmax(0,1fr);gap:10px;align-items:start}.workspace.is-collapsed{grid-template-columns:minmax(0,1fr)}.workspace.is-collapsed .side,.workspace.is-collapsed .resizer{display:none}.side,.main{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 4px 24px rgba(18,54,36,.035)}
+.workspace{--side-w:300px;display:grid;grid-template-columns:var(--side-w) 12px minmax(0,1fr);gap:10px;align-items:start}.workspace.is-collapsed{grid-template-columns:minmax(0,1fr)}@media(min-width:761px){.workspace.is-collapsed .side{display:none}.workspace{position:relative}.workspace.is-collapsed .resizer{display:block;position:absolute;left:-10px;top:0;bottom:0;width:14px;height:auto;min-height:0}}.side,.main{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 4px 24px rgba(18,54,36,.035)}
 .side{position:sticky;top:62px;padding:18px;min-width:0}
 .side .hint{font-size:12px;color:var(--muted);margin:8px 0 14px}.root-list{display:grid;gap:8px}.root-item{display:flex;justify-content:space-between;align-items:center;text-align:left;border-radius:11px;border:1px solid var(--line);background:var(--surface);padding:12px;gap:10px;color:var(--ink)}
 .root-item[aria-current="true"]{border-color:var(--accent);background:var(--pale)}.root-item strong{font-size:18px;color:var(--accent)}.root-item span{font-size:13px;color:var(--muted)}
@@ -123,6 +123,27 @@ h3{font-size:18px;margin:22px 0 12px}.wordgrid{display:grid;grid-template-column
 .resizer:hover::before,.resizer.dragging::before,.resizer:focus-visible::before{background:var(--accent);width:3px}
 @media(max-width:760px){.resizer{display:none}.workspace{grid-template-columns:minmax(0,1fr)}.workspace-controls{position:static;flex-direction:column;align-items:stretch;gap:8px}.search-box{flex:0 1 auto;width:100%;max-width:100%}.category-box{width:100%}.category-box select{width:100%}.side-toggle{align-self:flex-start}}
 
+/* Vòng 2. Máy tính/tablet (>=761px): kéo cột danh sách xuống mức tối thiểu rồi vượt thêm thì thu gọn như bấm nút; khi đã thu gọn, tay kéo còn ở mép trái để kéo ra mở lại (xem trình xử lý resizer). */
+/* Di động (<=760px): danh sách gốc từ xếp dọc, 3 trạng thái ở .workspace[data-mnav]: open (thẻ danh sách) / rail (dải 44px: biểu tượng danh sách + gốc đang xem, chạm để mở) / hidden (ẩn hẳn). Nút chevron nằm ngay trên danh sách, cùng kiểu nút tròn .ux-fold của trang Động từ. */
+.side-bar,.side-rail{display:none}
+.side-fold{position:relative;display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.side-fold::after{content:"";position:absolute;inset:-6px}
+.side-fold:hover{background:var(--pale)}
+.side-fold svg{display:block;width:18px;height:18px}
+.side-fold[aria-expanded="true"] svg{transform:rotate(180deg)}
+@media(prefers-reduced-motion:no-preference){.side-fold svg{transition:transform .15s ease}}
+.suggestion-group{padding:8px 12px 2px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+@media(max-width:760px){
+.side-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 6px 0 4px}
+.side-bar-t{font-weight:700;font-size:15px}
+.workspace[data-mnav="hidden"] .side{display:none}
+.workspace[data-mnav="rail"] .side{padding:6px}
+.workspace[data-mnav="rail"] #count,.workspace[data-mnav="rail"] .root-list{display:none}
+.workspace[data-mnav="rail"] .side-rail{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-weight:650;text-align:left}
+.workspace[data-mnav="rail"] .side-rail:hover{background:var(--pale)}
+.side-rail-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-suggestions{max-height:min(60vh,420px)}
+}
 </style>
 </head>
 <body>
@@ -138,7 +159,9 @@ h3{font-size:18px;margin:22px 0 12px}.wordgrid{display:grid;grid-template-column
 <div class="category-box"><select id="category-select" class="category-select" aria-label="Lọc theo chủ đề gốc từ"></select></div>
 </div>
 <div class="workspace" id="workspace">
+<div class="side-bar" id="side-bar"><span class="side-bar-t">Danh sách gốc từ</span></div>
 <aside class="side" id="root-sidebar" aria-label="Chọn gốc từ">
+<button type="button" class="side-rail" id="side-rail" aria-controls="root-list" aria-label="Mở danh sách gốc từ" title="Mở danh sách gốc từ"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="side-rail-t" id="side-rail-t"></span></button>
 <p class="hint" id="count" role="status" aria-live="polite"></p>
 <div id="root-list" class="root-list" role="navigation" aria-label="Danh sách gốc từ" aria-describedby="root-list-keys"></div>
 <span id="root-list-keys" hidden>Dùng phím mũi tên lên hoặc xuống để chọn gốc từ trước hoặc sau, Home hoặc End để về gốc đầu hoặc cuối danh sách.</span>
@@ -513,6 +536,7 @@ function renderCategories(){
 // a different (filtered) list starts from the top, as before.
 let renderedRootIds=null;
 function renderList(visible){
+ updateSideRail();
  const count=visible.length;
  byId("count").textContent=count+" gốc từ";
  const ids=visible.map(r=>r.id).join(",");
@@ -535,7 +559,7 @@ function renderList(visible){
   // event.detail is the click count: >0 for a real mouse/touch click, 0 for a
   // click synthesised by Enter/Space (or el.click()). Only a pointer click keeps
   // focus on the list; keyboard activation still jumps in to read the lesson.
-  b.addEventListener("click",event=>selectRoot(r,{pointer:event?.detail>0}));
+  b.addEventListener("click",event=>{if(isMob()&&mnav==="open")setMNav("rail");selectRoot(r,{pointer:event?.detail>0});});
   b.addEventListener("keydown",event=>onRootKeydown(event,visible,index));
   buttons.push(b);
  });
@@ -823,26 +847,69 @@ function setSideWidth(width,persist=true){
 function setSideCollapsed(value,persist=true){
  sideCollapsed=Boolean(value);
  workspace.classList.toggle("is-collapsed",sideCollapsed);
- sideToggle.textContent=sideCollapsed?"▶":"◀";
- sideToggle.setAttribute("aria-expanded",String(!sideCollapsed));
- sideToggle.setAttribute("aria-label",sideCollapsed?"Mở rộng cột danh sách gốc từ":"Thu gọn cột danh sách gốc từ");
- resizer.tabIndex=sideCollapsed?-1:0;
+ syncSideToggle();
+ resizer.tabIndex=0; // vẫn focus được khi thu gọn để mở lại bằng bàn phím
  hideSuggestions();
  if(!sideCollapsed)setSideWidth(sideWidth,false);
+ else{resizer.setAttribute("aria-valuenow","0");resizer.setAttribute("aria-valuetext","Đã thu gọn");}
  if(persist)saveLayout();
 }
-sideToggle.addEventListener("click",()=>setSideCollapsed(!sideCollapsed));
+const SIDE_SNAP=40; // kéo vượt mức tối thiểu thêm 40px thì thu gọn đúng như bấm nút
+// Di động (<=760px): danh sách gốc từ xếp dọc phía trên bài học và có 3 trạng thái (workspace[data-mnav]):
+// open = thẻ danh sách đầy đủ; rail = dải hẹp 44px (biểu tượng danh sách + gốc đang xem) thay cho thẻ, chạm để mở lại; hidden = ẩn hẳn.
+// Chọn một gốc trong danh sách: open -> rail (một cấp). Nút chevron (cạnh danh sách): open -> hidden; rail/hidden -> open.
+// Trang này không có nút chế độ nên dải chỉ có một biểu tượng danh sách. Máy tính/tablet vẫn dùng .is-collapsed như trước.
+let mnav="open";
+const sideBar=byId("side-bar"),sideRail=byId("side-rail"),FOLD_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
+const mobMQ=window.matchMedia?.("(max-width:760px)");
+const isMob=()=>Boolean(mobMQ&&mobMQ.matches);
+const toolbar=sideToggle.parentNode;
+function syncSideToggle(){
+ if(isMob()){
+  const open=mnav==="open",l=open?"Thu gọn danh sách gốc từ":"Mở danh sách gốc từ";
+  sideToggle.setAttribute("aria-expanded",String(open));sideToggle.setAttribute("aria-label",l);sideToggle.title=l;
+ }else{
+  const l=sideCollapsed?"Mở rộng cột danh sách gốc từ":"Thu gọn cột danh sách gốc từ";
+  sideToggle.textContent=sideCollapsed?"▶":"◀";
+  sideToggle.setAttribute("aria-expanded",String(!sideCollapsed));sideToggle.setAttribute("aria-label",l);sideToggle.title="Thu gọn / mở rộng cột danh sách";
+ }
+}
+function placeSideToggle(){
+ const m=isMob();
+ if(m&&sideToggle.parentNode!==sideBar){sideBar.append(sideToggle);sideToggle.classList.add("side-fold");sideToggle.innerHTML=FOLD_SVG;}
+ else if(!m&&sideToggle.parentNode!==toolbar){toolbar.prepend(sideToggle);sideToggle.classList.remove("side-fold");sideToggle.textContent="";}
+ syncSideToggle();
+}
+function setMNav(s){
+ mnav=s;workspace.dataset.mnav=s;
+ hideSuggestions();
+ syncSideToggle();
+}
+function updateSideRail(){
+ const r=ROOTS[current],t=byId("side-rail-t");
+ if(t)t.textContent=r?r.root+" · "+r.meaning:"Mở danh sách";
+}
+sideRail.addEventListener("click",()=>{setMNav("open");focusSelectedRoot(false);});
+sideToggle.addEventListener("click",()=>{
+ if(isMob())setMNav(mnav==="open"?"hidden":"open");
+ else setSideCollapsed(!sideCollapsed);
+});
 let drag=null;
 resizer.addEventListener("pointerdown",event=>{
- if(sideCollapsed||event.button!==0)return;
- drag={id:event.pointerId,x:event.clientX,width:sideWidth};
+ if(event.button!==0)return;
+ drag={id:event.pointerId,x:event.clientX,width:sideCollapsed?0:sideWidth};
  resizer.setPointerCapture?.(event.pointerId);
  resizer.classList.add("dragging");
  event.preventDefault?.();
 });
 resizer.addEventListener("pointermove",event=>{
  if(!drag||event.pointerId!==drag.id)return;
- setSideWidth(drag.width+event.clientX-drag.x,false);
+ const target=drag.width+event.clientX-drag.x;
+ // Đang thu gọn: kéo ra đủ xa thì mở lại và tiếp tục kéo như bình thường.
+ if(sideCollapsed){if(target>=SIDE_MIN/2){setSideCollapsed(false,false);setSideWidth(Math.max(SIDE_MIN,target),false);drag.width=sideWidth;drag.x=event.clientX;}return;}
+ // Kéo vượt mức tối thiểu thêm SIDE_SNAP: thu gọn đúng như bấm nút, kết thúc lần kéo.
+ if(target<SIDE_MIN-SIDE_SNAP){setSideCollapsed(true);finishDrag(event);return;}
+ setSideWidth(target,false);
 });
 function finishDrag(event){
  if(!drag||event.pointerId!==drag.id)return;
@@ -855,7 +922,11 @@ resizer.addEventListener("pointerup",finishDrag);
 resizer.addEventListener("pointercancel",finishDrag);
 resizer.addEventListener("keydown",event=>{
  const step=event.shiftKey?30:10;
- if(event.key==="ArrowLeft")setSideWidth(sideWidth-step);
+ if(sideCollapsed){ // đang thu gọn: phím tăng/End/Enter mở lại ở độ rộng tối thiểu
+  if(event.key==="ArrowRight"||event.key==="End"||event.key==="Enter"){setSideCollapsed(false);setSideWidth(event.key==="End"?SIDE_MAX:SIDE_MIN);event.preventDefault();}
+  return;
+ }
+ if(event.key==="ArrowLeft"){if(sideWidth<=SIDE_MIN)setSideCollapsed(true);else setSideWidth(sideWidth-step);}
  else if(event.key==="ArrowRight")setSideWidth(sideWidth+step);
  else if(event.key==="Home")setSideWidth(SIDE_MIN);
  else if(event.key==="End")setSideWidth(SIDE_MAX);
@@ -865,6 +936,9 @@ resizer.addEventListener("keydown",event=>{
 window.addEventListener?.("resize",()=>setSideWidth(sideWidth,false));
 setSideWidth(sideWidth,false);
 setSideCollapsed(sideCollapsed,false);
+placeSideToggle();
+if(isMob())setMNav("open");
+mobMQ?.addEventListener?.("change",()=>{if(isMob())setMNav("open");else delete workspace.dataset.mnav;placeSideToggle();});
 
 // A single accessible listbox exposes BOTH root matches and vocabulary hits,
 // even when the sidebar is expanded. Only fields intended for learners are shown.
@@ -875,8 +949,10 @@ function hideSuggestions(){
 }
 function renderSuggestions(){
  const q=normalize(search.value.trim());
- if(!q){hideSuggestions();return;}
- const entries=[
+ // Di động: ô trống đang được chạm thì thả xuống danh sách duyệt (chủ đề > gốc từ), giống ô tìm kiếm của trang Động từ.
+ if(!q&&!(isMob()&&document.activeElement===search)){hideSuggestions();return;}
+ const browseEntries=()=>categories.flatMap(c=>ROOTS.filter(r=>r.category===c).sort((a,b)=>a.root.localeCompare(b.root,"en")).map(r=>({kind:"root",r,group:c})));
+ const entries=!q?browseEntries():[
   ...filteredRoots().map(r=>({kind:"root",r})),
   ...ROOTS.flatMap(r=>r.words.filter(w=>normalize([w.word,w.vi].join(" ")).includes(q))
    .map(w=>({kind:"word",r,w})))
@@ -884,8 +960,10 @@ function renderSuggestions(){
  ];
  if(!entries.length){hideSuggestions();return;}
  suggestions.replaceChildren();
+ const opts=[];let lastGroup="";
  entries.forEach((entry,index)=>{
   const {kind,r,w}=entry;
+  if(entry.group&&entry.group!==lastGroup){lastGroup=entry.group;const g=document.createElement("div");g.className="suggestion-group";g.setAttribute("role","presentation");g.textContent=entry.group;suggestions.append(g);}
   const option=document.createElement("button");
   option.type="button";option.className="suggestion-item suggestion-item--"+kind;
   option.setAttribute("role","option");option.setAttribute("aria-selected","false");
@@ -906,16 +984,16 @@ function renderSuggestions(){
    if(event.key==="Escape"){hideSuggestions();search.focus();event.preventDefault();return;}
    if(event.key==="ArrowDown"||event.key==="ArrowUp"){
     const next=(index+(event.key==="ArrowDown"?1:entries.length-1))%entries.length;
-    suggestions.children[next].focus();event.preventDefault();return;
+    opts[next].focus();event.preventDefault();return;
    }
    if(event.key==="Enter"||event.key===" "){event.preventDefault();choose();}
   });
-  suggestions.append(option);
+  opts.push(option);suggestions.append(option);
  });
  suggestions.hidden=false;
  search.setAttribute("aria-expanded","true");
 }
-function revealFilteredRoots(){if(sideCollapsed)setSideCollapsed(false);}
+function revealFilteredRoots(){if(sideCollapsed)setSideCollapsed(false);if(isMob()&&mnav!=="open")setMNav("open");}
 categorySelect.addEventListener("change",()=>{
  activeCategory=categorySelect.value;
  // Explicit category browsing after a global search starts a fresh category view.
@@ -930,10 +1008,14 @@ search.addEventListener("input",()=>{
  }
  render();renderSuggestions();
 });
+// Di động: chạm/focus vào ô tìm kiếm đang trống thì mở danh sách duyệt.
+const openBrowse=()=>{if(isMob()&&!search.value.trim())renderSuggestions();};
+search.addEventListener("focus",openBrowse);
+search.addEventListener("click",openBrowse);
 search.addEventListener("keydown",event=>{
  if(event.key==="Escape"){hideSuggestions();return;}
- if(event.key==="ArrowDown"&&!suggestions.hidden&&suggestions.children.length){
-  suggestions.children[0].focus();event.preventDefault();
+ if(event.key==="ArrowDown"&&!suggestions.hidden&&suggestions.querySelector(".suggestion-item")){
+  suggestions.querySelector(".suggestion-item").focus();event.preventDefault();
  }
 });
 document.addEventListener("pointerdown",event=>{
