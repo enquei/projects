@@ -301,9 +301,134 @@ const maleName=/\b(David|Guy|Alex|Matthew|Michael|Fred|Aaron|James|Ryan)\b/i;
 const femaleName=/\b(Jenny|Aria|Zira|Samantha|Victoria|Susan|Karen|Ava|Allison)\b/i;
 const naturalName=/\b(Natural|Online|Neural|Enhanced|Premium)\b/i;
 const utteranceCounts=new Map();
+// TTS-MOBILE v1 (2026-12-02): mobile browsers and the Android app.
+// - No en-US voice: device default voice (default:true English -> local English,
+//   en-US first -> any en-US -> any en-* -> no voice, lang "en-US" only); Apple novelty voices skipped.
+// - cancel() only while speaking/pending; Chrome Android drops a speak() right after cancel(),
+//   so wait TTS_GAP ms (iOS/Safari speak at once: iOS needs speak() inside the tap). Keep a
+//   reference to the utterance, resume() a stuck engine, retry once on audio-busy /
+//   synthesis-failed / voice-unavailable or when the utterance is silently dropped.
+// - Voices load late on mobile (iOS may never fire voiceschanged): poll getVoices() for 10 s
+//   and after the first touch; the first touch also unlocks iOS speech with a silent utterance.
+// - Android app bridge (WebView has no speechSynthesis): window.AndroidTTS.speak(text, lang, rate)
+//   and stop(); the app calls window.AndroidTTSEvent('start'|'end'|'error'). Or the Capacitor
+//   TextToSpeech plugin. Used when speechSynthesis is missing or has no voices.
+const TTS_GAP=150;
+const TTS_NONE_MSG='Máy này chưa phát âm được: trình duyệt hoặc ứng dụng đang dùng không có bộ đọc văn bản (TTS). Hãy mở trang bằng Chrome hoặc Safari. Trên Android, vào Cài đặt, tìm "Chuyển văn bản thành giọng nói", chọn công cụ của Google (hoặc Samsung) và tải giọng tiếng Anh.';
+const TTS_FAIL_MSG='Không phát được âm thanh. Hãy tăng âm lượng (trên iPhone, tắt cả chế độ im lặng) rồi chạm lại nút loa. Nếu vẫn không nghe, tải giọng tiếng Anh: Android vào Cài đặt › "Chuyển văn bản thành giọng nói"; iPhone vào Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói.';
+const TTS_TAP_MSG='Trình duyệt chưa cho phát âm. Hãy chạm lại vào nút loa.';
+const TTS_RETRY=/^(audio-busy|audio-hardware|synthesis-failed|synthesis-unavailable|voice-unavailable|language-unavailable)$/;
+const TTS_NOVELTY=/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Pipe Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical)\b/i;
+const TTS_LOW=/^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Junior|Ralph|Fred|Kathy)\b/i;
+const TTS_GOOD=/\((Enhanced|Nâng cao|Premium|Cao cấp)\)|Natural|Neural/i;
+const TTS_NAMED=/^(Samantha|Daniel|Karen|Moira|Rishi|Tessa|Serena|Ava|Allison|Susan|Tom|Nicky|Aaron|Arthur|Martha|Catherine|Gordon|Evan|Zoe|Joelle|Nathan|Noelle)\b/i;
+const ttsUA=navigator.userAgent||"";
+const ttsSync=/iP(hone|ad|od)/.test(ttsUA)||(/Macintosh/.test(ttsUA)&&navigator.maxTouchPoints>1)||(/Safari\//.test(ttsUA)&&!/Chrome|Chromium|CriOS|Edg|OPR|Android|FxiOS|SamsungBrowser/.test(ttsUA));
+let ttsTicket=0,ttsCurrent=null,ttsCancelAt=0,ttsWatchT=0,ttsDeferT=0,ttsNativeCb=null,ttsNativeOn=false,ttsPollT=0;
+const ttsLangOf=v=>String(v&&v.lang||"").replace(/_/g,"-").toLowerCase();
+const ttsIsEn=v=>/^en(g)?(-|$)/.test(ttsLangOf(v));
+function ttsLang(v){const m=/^en-([a-z]{2})$/.exec(ttsLangOf(v));return m?"en-"+m[1].toUpperCase():"en-US";}
+function ttsAllVoices(){if(!isSupported())return [];try{return window.speechSynthesis.getVoices()||[];}catch(e){return [];}}
+function pickDeviceVoice(){
+ const all=ttsAllVoices().filter(v=>ttsIsEn(v)&&!TTS_NOVELTY.test(String(v.name||"")));
+ if(!all.length)return null;
+ const langRank=v=>{const l=ttsLangOf(v);return l==="en-us"?0:l==="en-gb"?1:l==="en-au"?2:3;};
+ const tier=v=>v.default?0:v.localService&&langRank(v)===0?1:v.localService?2:langRank(v)===0?3:4;
+ const quality=v=>{const n=String(v.name||"");return TTS_GOOD.test(n)?0:TTS_NAMED.test(n)?1:TTS_LOW.test(n)?3:2;};
+ return all.map((v,i)=>({v,k:[tier(v),langRank(v),quality(v),i]})).sort((a,b)=>{for(let j=0;j<4;j++)if(a.k[j]!==b.k[j])return a.k[j]-b.k[j];return 0;})[0].v;
+}
+function ttsBridge(){
+ const a=window.AndroidTTS;
+ if(a&&typeof a.speak==="function")return {kind:"android",speak:(t,l,r)=>a.speak(String(t),String(l),Number(r)),stop:()=>{try{if(typeof a.stop==="function")a.stop();}catch(e){}}};
+ const c=window.Capacitor,p=c&&c.Plugins&&c.Plugins.TextToSpeech;
+ if(p&&typeof p.speak==="function"&&(typeof c.isNativePlatform!=="function"||c.isNativePlatform()))return {kind:"capacitor",speak:(t,l,r)=>p.speak({text:t,lang:l,rate:r,pitch:1,volume:1,category:"playback"}),stop:()=>{try{if(typeof p.stop==="function")p.stop();}catch(e){}}};
+ return null;
+}
+const ttsNativeActive=()=>!!ttsBridge()&&(!isSupported()||!ttsAllVoices().length);
+window.AndroidTTSEvent=function(type){
+ const cb=ttsNativeCb;if(!cb)return;
+ if(type==="start"){if(cb.start)cb.start();}
+ else if(type==="end"||type==="done"){ttsNativeCb=null;ttsNativeOn=false;if(cb.end)cb.end();}
+ else if(type==="error"){ttsNativeCb=null;ttsNativeOn=false;if(cb.error)cb.error();}
+};
+function ttsNativeSpeak(text,lang,rate,cb){
+ const b=ttsBridge();
+ if(!b){if(cb.error)cb.error();return;}
+ ttsNativeCb=cb;ttsNativeOn=true;
+ try{
+  const r=b.speak(text,lang,rate);
+  if(r===false){ttsNativeCb=null;ttsNativeOn=false;if(cb.error)cb.error();return;}
+  if(cb.start)cb.start();
+  if(b.kind==="capacitor")Promise.resolve(r).then(()=>{if(ttsNativeCb===cb){ttsNativeCb=null;ttsNativeOn=false;if(cb.end)cb.end();}},()=>{if(ttsNativeCb===cb){ttsNativeCb=null;ttsNativeOn=false;if(cb.error)cb.error();}});
+ }catch(e){ttsNativeCb=null;ttsNativeOn=false;if(cb.error)cb.error();}
+}
+function ttsCancel(){
+ ttsTicket++;
+ clearTimeout(ttsWatchT);clearTimeout(ttsDeferT);
+ if(ttsNativeCb||ttsNativeOn){ttsNativeCb=null;ttsNativeOn=false;const b=ttsBridge();if(b)b.stop();}
+ if(!isSupported())return;
+ try{const s=window.speechSynthesis;if(s.speaking||s.pending||s.paused){s.cancel();ttsCancelAt=Date.now();}}catch(e){}
+}
+function ttsClone(src,noVoice){
+ const u=new SpeechSynthesisUtterance(src.text);
+ u.lang=src.lang;u.rate=src.rate;u.pitch=src.pitch;u.volume=src.volume;
+ if(!noVoice&&src.voice)u.voice=src.voice;
+ return u;
+}
+function ttsPlay(speech,ticket,onSilent){
+ const synth=window.speechSynthesis,h={start:speech.onstart,end:speech.onend,error:speech.onerror};
+ let tries=0;
+ const run=u=>{
+  let started=false,done=false;
+  u.onstart=e=>{started=true;if(h.start)h.start(e);};
+  u.onend=e=>{done=true;clearTimeout(ttsWatchT);if(ttsCurrent===u)ttsCurrent=null;if(h.end)h.end(e);};
+  u.onerror=e=>{
+   done=true;clearTimeout(ttsWatchT);
+   const err=String(e&&e.error||"");
+   if(ticket===ttsTicket&&tries<2&&!started&&TTS_RETRY.test(err)){ttsDeferT=setTimeout(()=>{if(ticket===ttsTicket)run(ttsClone(u,err!=="audio-busy"));},300);return;}
+   if(h.error)h.error(e);
+  };
+  ttsCurrent=u;tries++;
+  try{if(synth.paused)synth.resume();}catch(e){}
+  try{synth.speak(u);}catch(e){done=true;if(h.error)h.error({error:"synthesis-failed"});return;}
+  if(ttsSync)return;
+  clearTimeout(ttsWatchT);
+  ttsWatchT=setTimeout(()=>{
+   if(ticket!==ttsTicket||started||done)return;
+   let busy=false;try{busy=synth.speaking||synth.pending;}catch(e){}
+   if(busy)return;
+   if(tries<2){ttsDeferT=setTimeout(()=>{if(ticket===ttsTicket)run(ttsClone(u));},TTS_GAP);return;}
+   if(onSilent)onSilent();
+  },1500);
+ };
+ const wait=ttsSync?0:Math.max(0,ttsCancelAt+TTS_GAP-Date.now());
+ if(wait>0)ttsDeferT=setTimeout(()=>{if(ticket===ttsTicket)run(speech);},wait);
+ else run(speech);
+}
+function ttsPollVoices(){
+ if(!isSupported())return;
+ clearInterval(ttsPollT);
+ let last=ttsAllVoices().length,tries=0,stable=0;
+ ttsPollT=setInterval(()=>{
+  const n=ttsAllVoices().length;
+  if(n!==last){last=n;stable=0;if(statusText())statusText().textContent=voiceDescription();}else stable++;
+  if(++tries>=40||(n&&stable>=8))clearInterval(ttsPollT);
+ },250);
+}
+function ttsInitMobile(){
+ ttsPollVoices();
+ if(!isSupported())return;
+ const unlock=e=>{
+  document.removeEventListener("touchend",unlock,true);
+  ttsPollVoices();
+  if(e.target&&e.target.closest&&e.target.closest("[data-say]"))return;
+  try{const s=window.speechSynthesis;if(s.speaking||s.pending)return;const u=new SpeechSynthesisUtterance("");u.volume=0;s.speak(u);}catch(err){}
+ };
+ document.addEventListener("touchend",unlock,{capture:true,passive:true});
+}
 function enUsVoices(){
  if(!isSupported())return [];
- try{return window.speechSynthesis.getVoices().filter(v=>/^en[-_]US$/i.test(v.lang));}
+ try{return window.speechSynthesis.getVoices().filter(v=>/^en[-_]US$/i.test(v.lang)&&!TTS_NOVELTY.test(String(v.name||"")));}
  catch(e){return [];}
 }
 function voiceChoice(gender="male"){
@@ -315,10 +440,15 @@ function voiceChoice(gender="male"){
         voices.find(v=>naturalName.test(v.name))||
         voices[0]||null;
 }
+function deviceVoiceText(){
+ if(ttsNativeActive())return "giọng mặc định của máy (bộ đọc của điện thoại)";
+ const v=pickDeviceVoice();
+ return "giọng mặc định của máy"+(v?" ("+v.name+")":"");
+}
 function voiceDescription(){
- if(!isSupported())return "Trình duyệt này không hỗ trợ đọc âm thanh.";
+ if(!isSupported()&&!ttsBridge())return TTS_NONE_MSG;
  const voices=enUsVoices();
- if(!voices.length)return "Không tìm thấy giọng Anh-Mỹ trên thiết bị. Nhấn 🔊 để thử giọng mặc định.";
+ if(!voices.length)return "Máy chưa có giọng Anh-Mỹ trong danh sách; trang đọc bằng "+deviceVoiceText()+".";
  const hasMale=voices.some(v=>maleName.test(v.name));
  const hasFemale=voices.some(v=>femaleName.test(v.name));
  return hasMale&&hasFemale ?
@@ -326,28 +456,34 @@ function voiceDescription(){
   "Đã có giọng Anh-Mỹ, nhưng thiết bị có thể chưa có đủ hai giọng để so sánh.";
 }
 function say(text,key="direct",preferred="male",kind="word"){
- if(!isSupported()){
-  if(statusText())statusText().textContent="Trình duyệt này không hỗ trợ đọc âm thanh.";
-  return;
- }
+ const setStatus=msg=>{if(statusText())statusText().textContent=msg;};
+ const native=ttsNativeActive();
+ if(!isSupported()&&!native){setStatus(TTS_NONE_MSG);return;}
  const previous=utteranceCounts.get(key)||0;
  utteranceCounts.set(key,previous+1);
  const wanted=previous%2===0?preferred:(preferred==="female"?"male":"female");
+ const rate=kind==="sentence"?.96:.88;
+ ttsCancel();
+ const ticket=ttsTicket;
+ const viaNative=msg=>{if(ticket!==ttsTicket)return;if(ttsBridge())ttsNativeSpeak(text,"en-US",rate,{start:()=>setStatus("Đang đọc bằng "+deviceVoiceText()+"."),error:()=>setStatus(TTS_FAIL_MSG)});else setStatus(msg);};
+ if(native){viaNative(TTS_NONE_MSG);return;}
  try{
-  window.speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(text);
-  utterance.lang="en-US";utterance.rate=kind==="sentence"?.96:.88;utterance.pitch=1;
+  utterance.lang="en-US";utterance.rate=rate;utterance.pitch=1;
   const selected=voiceChoice(wanted);
+  const fallback=selected?null:pickDeviceVoice();
   if(selected)utterance.voice=selected;
-  utterance.onerror=()=>{
-   if(statusText())statusText().textContent="Không phát được. Hãy thử lại hoặc đổi trình duyệt.";
+  else if(fallback){utterance.voice=fallback;utterance.lang=ttsLang(fallback);}
+  utterance.onerror=event=>{
+   if(ticket!==ttsTicket||event.error==="canceled"||event.error==="interrupted")return;
+   if(event.error==="not-allowed")setStatus(TTS_TAP_MSG);else viaNative(TTS_FAIL_MSG);
   };
-  window.speechSynthesis.speak(utterance);
-  if(statusText())statusText().textContent=selected ?
+  setStatus(selected ?
    "Đang đọc tiếng Anh-Mỹ. Nhấn lại 🔊 để đổi giọng khi thiết bị hỗ trợ." :
-   "Đang thử đọc tiếng Anh-Mỹ bằng giọng mặc định.";
+   "Đang đọc bằng "+deviceVoiceText()+".");
+  ttsPlay(utterance,ticket,()=>viaNative(ttsAllVoices().length?TTS_FAIL_MSG:TTS_NONE_MSG));
  }catch(error){
-  if(statusText())statusText().textContent="Không phát được trên thiết bị này.";
+  viaNative("Không phát được trên thiết bị này. "+TTS_FAIL_MSG);
  }
 }
 
@@ -632,7 +768,7 @@ function setStudyMode(mode){
 }
 function render(){
  closeInsight(false);
- if(isSupported())window.speechSynthesis.cancel();
+ ttsCancel();
  const visible=filteredRoots();
  const previousRootId=ROOTS[current].id;
  if(visible.length&&!visible.some(r=>r.id===ROOTS[current].id))current=ROOTS.indexOf(visible[0]);
@@ -812,6 +948,7 @@ document.addEventListener?.("scroll",()=>{if(activeInsight)positionInsight(activ
 if(isSupported()){
  window.speechSynthesis.addEventListener?.("voiceschanged",()=>{if(statusText())statusText().textContent=voiceDescription();});
 }
+ttsInitMobile();
 renderCategories();
 render();
 
