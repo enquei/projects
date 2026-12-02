@@ -696,6 +696,17 @@ body.ux-resizing *{cursor:col-resize!important}
 .ux-toast{position:fixed;right:var(--space-4);bottom:var(--space-4);z-index:120;background:var(--text-primary);color:var(--surface-raised);box-shadow:var(--shadow-2);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--fs-small);max-width:min(380px,calc(100vw - 32px))}
 .ux-backdrop{display:none}
 .ux-scene-bar{display:none}
+/* Nút < > duyệt từ (chỉ di động <=820px): hàng đầu vùng nội dung, ngay trên tiêu đề từ; desktop/tablet ẩn hẳn (display:none, không đổi bố cục) */
+.ux-wordnav{display:none}
+@media(max-width:820px){
+ .ux-wordnav{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin:0 0 var(--space-3)}
+ .ux-wordnav .ux-ib{width:44px;height:44px;border:1px solid var(--border-subtle);background:var(--surface-raised)}
+ .ux-wordnav .ux-ib:hover,.ux-wordnav .ux-ib:disabled:hover{background:var(--surface-sunken)}
+ .ux-wordnav .ux-ib:disabled:hover{background:var(--surface-raised)}
+ .ux-wordnav-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+ .ux-wordnav-w{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-body);font-weight:var(--fw-bold);line-height:var(--lh-snug)}
+ .ux-wordnav-n{font-size:var(--fs-caption);color:var(--text-secondary);font-variant-numeric:tabular-nums}
+}
 @keyframes ux-drawer-in{from{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.ux-side.ux-drawer-open{animation:none}}
 @media(max-width:820px){
@@ -971,6 +982,11 @@ body.ux-resizing *{cursor:col-resize!important}
     </aside>
     <div class="ux-split ux-split-left" id="ux-split-left" role="separator" aria-orientation="vertical" tabindex="0" aria-controls="ux-side" aria-label="Điều chỉnh độ rộng Danh sách"></div>
     <div class="ux-content">
+  <div class="ux-wordnav" id="ux-wordnav" role="group" aria-label="Chuyển từ">
+    <button type="button" class="ux-ib" data-wstep="-1" aria-label="Từ trước" title="Từ trước" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <span class="ux-wordnav-t"><span class="ux-wordnav-w" lang="en-US"></span><span class="ux-wordnav-n"></span></span>
+    <button type="button" class="ux-ib" data-wstep="1" aria-label="Từ kế tiếp" title="Từ kế tiếp" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
   <div class="mainzone" id="mainzone">
   <main id="card" class="main" data-scene="open">
 <script>try{if(localStorage.getItem('storyboard_verb_scene_collapsed')==='1')document.getElementById('card').dataset.scene='closed'}catch(_){}</script>
@@ -14437,7 +14453,10 @@ const uxTrees=(()=>{
    const li=b.closest('.ux-tn');
    if(li)toggleGroup(li,b.getAttribute('aria-expanded')!=='true');
   });
-  return {sync(){build();ensurePath();mark();reveal();syncTabStop(root.contains(document.activeElement)?null:currentLeaf())},reveal,root,isBuilt:()=>built};
+  /* Duyệt từ trước/kế tiếp (nút < > ở di động): đi trong danh sách của nhóm nhỏ đang chọn, đúng thứ tự cây đang hiển thị (A.leaves); chọn bằng A.pick như khi chạm một mục. Không có vòng lặp: hết đầu/cuối thì không đi tiếp. */
+  function stepInfo(){const c=A.current();if(!c)return null;const L=A.leaves(c.g),i=L.findIndex(x=>x.key===c.key);return i<0?null:{c,L,i}}
+  function step(d){const s=stepInfo(),n=s&&s.L[s.i+d];if(!n)return false;A.pick(s.c.b,s.c.g,n.key);return true}
+  return {sync(){build();ensurePath();mark();reveal();syncTabStop(root.contains(document.activeElement)?null:currentLeaf())},reveal,root,isBuilt:()=>built,stepInfo,step};
  }
  const cnt=(()=>{ /* đếm một lần: từ theo nhóm nhỏ và theo nhóm lớn */
   const small=GR.map(()=>0),bigSets=BG.map(()=>new Set());
@@ -14467,7 +14486,22 @@ const uxTrees=(()=>{
  return {study,compare};
 })();
 /* Danh sách bên trái dựng bởi uxTree (cây nhóm lớn > nhóm nhỏ > mục); chips()/cChips() chỉ báo cho cây cập nhật lựa chọn hiện tại. */
-function chips(){uxTrees.study.sync()}
+function chips(){uxTrees.study.sync();uxWordNavSync()}
+/* Nút < > duyệt từ (di động): cập nhật nhãn, số thứ tự và trạng thái khóa đầu/cuối theo chế độ hiện tại (Từ vựng hoặc So sánh) */
+function uxWordNavTree(){return uxTrees[document.getElementById('mode-compare').getAttribute('aria-pressed')==='true'?'compare':'study']}
+function uxWordNavSync(){
+ const nav=document.getElementById('ux-wordnav');if(!nav||typeof uxTrees==='undefined')return;
+ const pv=nav.querySelector('[data-wstep="-1"]'),nx=nav.querySelector('[data-wstep="1"]'),w=nav.querySelector('.ux-wordnav-w'),n=nav.querySelector('.ux-wordnav-n');
+ const s=uxWordNavTree().stepInfo(),act=document.activeElement,dp=!s||s.i<=0,dn=!s||s.i>=s.L.length-1;
+ pv.disabled=dp;nx.disabled=dn;
+ w.textContent=s?s.L[s.i].label:'';n.textContent=s?(s.i+1)+' / '+s.L.length:'';
+ /* nút đang focus bị khóa (tới đầu/cuối): chuyển focus sang nút còn lại để bàn phím/trình đọc không mất vị trí */
+ if(act===pv&&dp&&!dn)nx.focus({preventScroll:true});else if(act===nx&&dn&&!dp)pv.focus({preventScroll:true});
+}
+document.getElementById('ux-wordnav').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-wstep]');if(!b||b.disabled)return;
+ uxWordNavTree().step(+b.dataset.wstep);
+});
 function cxBlock(v){
  if(v.cx){
   const rl=(v.rel||[]).map(r=>V.find(x=>x.v===r)).filter(Boolean),k=ctOf(v),f=String(v.w||v.v).split(/[ -]/)[0];
@@ -14748,7 +14782,7 @@ function cfSync(c){
  if(cfg===null||!cSm[i].includes(cfg))cfg=cSm[i][0];
  if(!BG[cfb]||!BG[cfb].gs.includes(cfg))cfb=bigsOfG(cfg)[0];
 }
-function cChips(){uxTrees.compare.sync()}
+function cChips(){uxTrees.compare.sync();uxWordNavSync()}
 const cOpts={
  tokens:cbTokens,hits:cbFilter,smalls:h=>cSm[h.key],sel:h=>CMP[h.key]===cC,
  li:(h,tk)=>`<span lang="en-US">${cbMark(CMP[h.key].t,tk)}</span>`,
@@ -15006,6 +15040,7 @@ function setStoryboardMode(mode,scrollToControls=true){
  $('#mode-single').setAttribute('aria-pressed',String(!compare));
  $('#mode-compare').setAttribute('aria-pressed',String(compare));
  syncUxSidebar(compare);
+ uxWordNavSync();
  if(compare){clearTimeout(tm);cGo(cIdx);}
  else{clearTimeout(cTm);goTo(idx);}
  stopStoryboardSpeech();
@@ -15064,21 +15099,25 @@ function getFavoriteVoices(){
 function speechSupported(){return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;}
 /* TTS-MOBILE v1 (2026-12-02; khai báo bằng var vì stopStoryboardSpeech chạy trước khối này lúc tải trang): phát âm trên điện thoại và trong ứng dụng Android.
    - Giọng dự phòng khi máy không có giọng nào trong VOICE_LIST: giọng default:true tiếng Anh → giọng tiếng Anh trên máy (localService, en-US trước) → giọng en-US bất kỳ → giọng en-* bất kỳ → không gán voice, chỉ speech.lang='en-US' (hệ điều hành tự chọn giọng). Bỏ các giọng "vui" của Apple (Bells, Zarvox…).
-   - cancel() chỉ khi đang đọc/đang chờ; Chrome Android hay bỏ mất câu speak() ngay sau cancel(), nên chờ TTS_GAP ms rồi mới speak (iOS/Safari speak ngay, vì iOS cần speak() nằm trong thao tác chạm). Giữ tham chiếu câu đang đọc (tránh bị thu gom trước onend), resume() nếu bộ đọc kẹt ở trạng thái tạm dừng, thử lại một lần khi lỗi audio-busy/synthesis-failed/voice-unavailable hoặc khi câu bị bỏ âm thầm.
-   - Danh sách giọng trên di động nạp muộn (iOS có thể không phát voiceschanged): hỏi lại getVoices() trong khoảng 10 giây đầu và sau lần chạm đầu tiên; lần chạm đầu tiên cũng "mở khóa" bộ đọc trên iOS bằng một câu rỗng, âm lượng 0.
+   - cancel() chỉ khi đang đọc/đang chờ. Vừa cancel() thì chờ một khoảng rồi mới speak (TTS_GAP ms; Safari/iOS 250 ms): Chrome Android hay bỏ mất câu speak() ngay sau cancel(); trên Safari/iOS (WebKit trước bản sửa lỗi 191745, 3/2026) lệnh cancel() chạy trễ và hủy luôn câu vừa speak(). Không có gì để hủy (câu đầu tiên) thì speak() ngay trong thao tác chạm, vì iOS chỉ cho phát khi lần speak() đầu tiên nằm trong thao tác của người dùng; đã có câu đang đọc nghĩa là bộ đọc đã được mở khóa cho cả trang nên chờ được. Giữ tham chiếu câu đang đọc (tránh bị thu gom trước onend), resume() nếu bộ đọc kẹt ở trạng thái tạm dừng, thử lại một lần khi lỗi audio-busy/synthesis-failed/voice-unavailable, khi câu bị hủy (canceled/interrupted) mà trang không hủy, hoặc khi câu bị bỏ âm thầm (kể cả trên Safari/iOS).
+   - Danh sách giọng trên di động nạp muộn (iOS có thể không phát voiceschanged): hỏi lại getVoices() trong khoảng 10 giây đầu và sau lần chạm đầu tiên. Không phát câu rỗng để "mở khóa" (câu rỗng làm bộ đọc báo đang đọc, nên lần chạm nút loa ngay sau đó phải cancel() rồi mới speak()).
+   - TTS-IOS v2 (2026-12-02): Safari/WebKit báo mọi giọng là default:true nên trang không biết giọng mặc định thật; khi không có giọng nào trong VOICE_LIST, trang không gán speech.voice mà chỉ đặt speech.lang='en-US', để máy đọc bằng giọng tiếng Anh đã chọn trong Cài đặt (iPhone: Trợ năng › Nội dung được đọc › Giọng nói). Trên iPhone/iPad, dòng trạng thái nhắc tắt chế độ Im lặng.
    - Cầu nối ứng dụng Android (WebView không có speechSynthesis): window.AndroidTTS.speak(text, lang, rate) / stop(); ứng dụng gọi lại window.AndroidTTSEvent('start'|'end'|'error'). Hoặc plugin Capacitor TextToSpeech. Dùng khi speechSynthesis không có hoặc không có giọng nào. */
 var TTS_GAP=150;
 var TTS_NONE_MSG='Máy này chưa phát âm được: trình duyệt hoặc ứng dụng đang dùng không có bộ đọc văn bản (TTS). Hãy mở trang bằng Chrome hoặc Safari. Trên Android, vào Cài đặt, tìm "Chuyển văn bản thành giọng nói", chọn công cụ của Google (hoặc Samsung) và tải giọng tiếng Anh.';
 var TTS_FAIL_MSG='Không phát được âm thanh. Hãy tăng âm lượng (trên iPhone, tắt cả chế độ im lặng) rồi chạm lại nút loa. Nếu vẫn không nghe, thử giọng khác hoặc tải giọng tiếng Anh: Android vào Cài đặt › "Chuyển văn bản thành giọng nói"; iPhone vào Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói.';
 var TTS_TAP_MSG='Trình duyệt chưa cho phát âm. Hãy chạm lại vào nút loa.';
+var TTS_IOS_HINT='Trên iPhone/iPad, nếu không nghe thấy: tắt chế độ Im lặng (nút gạt ở cạnh máy hoặc nút Tác vụ) và tăng âm lượng.';
 var TTS_RETRY=/^(audio-busy|audio-hardware|synthesis-failed|synthesis-unavailable|voice-unavailable|language-unavailable)$/;
 var TTS_NOVELTY=/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Pipe Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical)\b/i;
 var TTS_LOW=/^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Junior|Ralph|Fred|Kathy)\b/i;
 var TTS_GOOD=/\((Enhanced|Nâng cao|Premium|Cao cấp)\)|Natural|Neural/i;
 var TTS_NAMED=/^(Samantha|Daniel|Karen|Moira|Rishi|Tessa|Serena|Ava|Allison|Susan|Tom|Nicky|Aaron|Arthur|Martha|Catherine|Gordon|Evan|Zoe|Joelle|Nathan|Noelle)\b/i;
 var ttsUA=navigator.userAgent||'';
-/* iOS (kể cả iPad báo là Mac) và Safari: speak() phải chạy ngay trong thao tác của người dùng, không hẹn giờ */
+/* iOS (kể cả iPad báo là Mac) và Safari (WebKit): lần speak() đầu tiên phải chạy ngay trong thao tác của người dùng; sau đó bộ đọc mở khóa cho cả trang */
 var ttsSync=/iP(hone|ad|od)/.test(ttsUA)||(/Macintosh/.test(ttsUA)&&navigator.maxTouchPoints>1)||(/Safari\//.test(ttsUA)&&!/Chrome|Chromium|CriOS|Edg|OPR|Android|FxiOS|SamsungBrowser/.test(ttsUA));
+var ttsIOS=/iP(hone|ad|od)/.test(ttsUA)||(/Macintosh/.test(ttsUA)&&navigator.maxTouchPoints>1);
+var ttsGap=()=>ttsSync?250:TTS_GAP;
 var deviceVoice=null,ttsCurrent=null,ttsCancelAt=0,ttsWatchT=0,ttsDeferT=0,ttsNativeCb=null,ttsNativeOn=false,ttsPollT=0;
 var ttsLangOf=v=>String(v&&v.lang||'').replace(/_/g,'-').toLowerCase();
 var ttsIsEn=v=>/^en(g)?(-|$)/.test(ttsLangOf(v));
@@ -15086,6 +15125,8 @@ function ttsLang(v){const m=/^en-([a-z]{2})$/.exec(ttsLangOf(v));return m?'en-'+
 function ttsAllVoices(){if(!speechSupported())return [];try{return window.speechSynthesis.getVoices()||[]}catch(e){return []}}
 /* Giọng mặc định của máy khi không có giọng nào trong VOICE_LIST (thứ tự ghi ở đầu khối) */
 function pickDeviceVoice(){
+ /* Safari/WebKit báo mọi giọng là default:true: không chọn giọng nào, speech.lang='en-US' để máy dùng giọng tiếng Anh trong Cài đặt */
+ if(ttsSync)return null;
  const all=ttsAllVoices().filter(v=>ttsIsEn(v)&&!TTS_NOVELTY.test(String(v.name||'')));
  if(!all.length)return null;
  const langRank=v=>{const l=ttsLangOf(v);return l==='en-us'?0:l==='en-gb'?1:l==='en-au'?2:3};
@@ -15127,7 +15168,7 @@ function deviceVoiceLabel(){
 var deviceVoiceName=()=>deviceVoiceLabel().replace(/^Giọng/,'giọng');
 function deviceVoiceStatus(){
  if(!speechSupported()&&!ttsBridge())return TTS_NONE_MSG;
- return 'Máy chưa có giọng nào trong danh sách; trang đọc bằng '+deviceVoiceName()+'.';
+ return 'Máy chưa có giọng nào trong danh sách; trang đọc bằng '+deviceVoiceName()+'.'+(ttsIOS?' '+TTS_IOS_HINT:'');
 }
 /* Dừng câu đang đọc. Chỉ gọi cancel() khi có câu đang đọc hoặc đang chờ */
 function ttsCancel(){
@@ -15142,35 +15183,37 @@ function ttsClone(src,noVoice){
  if(!noVoice&&src.voice)u.voice=src.voice;
  return u;
 }
-/* Phát một câu: giữ tham chiếu, chờ sau cancel() (trừ iOS/Safari), resume() nếu đang kẹt, thử lại một lần.
+/* Phát một câu: giữ tham chiếu, chờ sau cancel(), resume() nếu đang kẹt, thử lại một lần (cả khi câu bị hủy mà trang không hủy).
    onSilent: gọi khi câu không bắt đầu sau hai lần (bộ đọc bỏ câu âm thầm hoặc không có bộ đọc thật) */
 function ttsPlay(speech,ticket,onSilent){
  const synth=window.speechSynthesis,h={start:speech.onstart,end:speech.onend,error:speech.onerror};
  let tries=0;
  const run=u=>{
-  let started=false,done=false;
-  u.onstart=e=>{started=true;if(h.start)h.start(e)};
+  let started=false,done=false,startAt=0;
+  u.onstart=e=>{started=true;startAt=Date.now();if(h.start)h.start(e)};
   u.onend=e=>{done=true;clearTimeout(ttsWatchT);if(ttsCurrent===u)ttsCurrent=null;if(h.end)h.end(e)};
   u.onerror=e=>{
    done=true;clearTimeout(ttsWatchT);
    const err=String(e&&e.error||'');
+   /* canceled/interrupted khi trang không hủy (vé còn hiệu lực): WebKit cũ để lệnh cancel() trước đó hủy nhầm câu mới. Thử lại một lần (chưa đọc hoặc mới đọc dưới 1 giây) */
+   if(ticket===speechTicket&&tries<2&&(!started||Date.now()-startAt<1000)&&(err==='canceled'||err==='interrupted')){ttsDeferT=setTimeout(()=>{if(ticket===speechTicket)run(ttsClone(u))},ttsGap());return}
    if(ticket===speechTicket&&tries<2&&!started&&TTS_RETRY.test(err)){ttsDeferT=setTimeout(()=>{if(ticket===speechTicket)run(ttsClone(u,err!=='audio-busy'))},300);return}
    if(h.error)h.error(e);
   };
   ttsCurrent=u;tries++;
   try{if(synth.paused)synth.resume()}catch(e){}
   try{synth.speak(u)}catch(e){done=true;if(h.error)h.error({error:'synthesis-failed'});return}
-  if(ttsSync)return;
   clearTimeout(ttsWatchT);
   ttsWatchT=setTimeout(()=>{
    if(ticket!==speechTicket||started||done)return;
    let busy=false;try{busy=synth.speaking||synth.pending}catch(e){}
    if(busy)return;
-   if(tries<2){ttsDeferT=setTimeout(()=>{if(ticket===speechTicket)run(ttsClone(u))},TTS_GAP);return}
+   if(tries<2){ttsDeferT=setTimeout(()=>{if(ticket===speechTicket)run(ttsClone(u))},ttsGap());return}
    if(onSilent)onSilent();
   },1500);
  };
- const wait=ttsSync?0:Math.max(0,ttsCancelAt+TTS_GAP-Date.now());
+ /* Không vừa cancel() (câu đầu tiên): speak() ngay trong thao tác chạm. Vừa cancel(): chờ, vì có câu đang đọc nghĩa là bộ đọc đã mở khóa */
+ const wait=Math.max(0,ttsCancelAt+ttsGap()-Date.now());
  if(wait>0)ttsDeferT=setTimeout(()=>{if(ticket===speechTicket)run(speech)},wait);
  else run(speech);
 }
@@ -15188,12 +15231,10 @@ function ttsPollVoices(){
 function ttsInitMobile(){
  ttsPollVoices();
  if(!speechSupported())return;
- /* Lần chạm đầu tiên: hỏi lại danh sách giọng và mở khóa bộ đọc trên iOS (câu rỗng, âm lượng 0); chạm vào nút loa thì để chính nút đó đọc */
- const unlock=e=>{
+ /* Lần chạm đầu tiên: hỏi lại danh sách giọng. Không phát câu rỗng để mở khóa: lần chạm nút loa tự speak() ngay trong thao tác chạm */
+ const unlock=()=>{
   document.removeEventListener('touchend',unlock,true);
   ttsPollVoices();
-  if(e.target&&e.target.closest&&e.target.closest('button[data-say],#audio-test-btn,.vfav-test-btn'))return;
-  try{const s=window.speechSynthesis;if(s.speaking||s.pending)return;const u=new SpeechSynthesisUtterance('');u.volume=0;s.speak(u)}catch(err){}
  };
  document.addEventListener('touchend',unlock,{capture:true,passive:true});
 }
@@ -15617,7 +15658,7 @@ function storyboardSpeak(text,kind,src){
  stopStoryboardSpeech();
  const ticket=speechTicket;
  if(kind==='sentence')setSaying(src&&src.closest?src.closest('.cex-pair,.ex'):null);
- const onStart=()=>{if(ticket===speechTicket)audioStatus.textContent='Đang đọc bằng '+(voice?'giọng '+voiceName(voice):deviceVoiceName())+'.';};
+ const onStart=()=>{if(ticket===speechTicket)audioStatus.textContent='Đang đọc bằng '+(voice?'giọng '+voiceName(voice):deviceVoiceName())+'.'+(ttsIOS?' '+TTS_IOS_HINT:'');};
  const onEnd=()=>{if(ticket===speechTicket){setSaying(null);audioStatus.textContent=voiceStatusText();}};
  const fail=msg=>{if(ticket===speechTicket){setSaying(null);audioStatus.textContent=msg;showUxAudioError(msg);}};
  /* Không có speechSynthesis (WebView của ứng dụng) hoặc trình duyệt bỏ câu: đọc bằng bộ đọc của ứng dụng nếu có */
