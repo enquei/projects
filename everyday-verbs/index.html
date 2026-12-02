@@ -13608,11 +13608,13 @@ const FREQ={"v":{"go":6.03,"come":5.78,"run":5.49,"turn":5.32,"get":6.28,"take":
 /* cuộn chỉ trong trang (scrollIntoView còn cuộn cả khung bên ngoài chứa trang) */
 /* Chế độ So sánh: nếu hàng #ux-wordnav đang hiện (di động) thì cuộn tới hàng này để thấy cả tên nhóm, nút Từ trước/kế tiếp (khi danh sách ẩn hẳn) và tiêu đề cụm ngay bên dưới; desktop/tablet không có hàng này nên cuộn tới #cmp-title. */
 /* R5: giữ nguyên vị trí màn hình khi đổi nội dung từ danh sách bên trái hoặc nút Từ trước/kế tiếp. Khi nội dung cũ bị xoá để vẽ nội dung mới, trang ngắn lại trong chốc lát và Safari/WebKit kéo vị trí cuộn về theo trang ngắn (Chromium thì không). Vì vậy giữ tạm chiều cao trang, đổi nội dung, rồi trả lại vị trí cũ nếu bị lệch. */
-function uxKeepScroll(fn){const de=document.documentElement,y=scrollY,mh=de.style.minHeight;de.style.minHeight=de.scrollHeight+'px';
- const fix=()=>{if(Math.abs(scrollY-y)>1)scrollTo(0,y)};
+/* uxPgSeq tăng mỗi lần pgTo() cuộn chủ động; khi đó uxKeepScroll không kéo trang về vị trí cũ nữa. */
+var uxPgSeq=0;
+function uxKeepScroll(fn){const de=document.documentElement,y=scrollY,mh=de.style.minHeight,q=uxPgSeq;de.style.minHeight=de.scrollHeight+'px';
+ const fix=()=>{if(uxPgSeq===q&&Math.abs(scrollY-y)>1)scrollTo(0,y)};
  try{return fn()}finally{fix();requestAnimationFrame(()=>requestAnimationFrame(()=>{fix();de.style.minHeight=mh}))}}
 function cmpAnchor(){const n=document.getElementById('ux-wordnav');return n&&n.offsetParent!==null?n:$('#cmp-title')}
-function pgTo(el){if(!el)return;const mt=parseFloat(getComputedStyle(el).scrollMarginTop)||0;
+function pgTo(el){if(!el)return;uxPgSeq++;const mt=parseFloat(getComputedStyle(el).scrollMarginTop)||0;
  /* Phần tử nằm trong sidebar/drawer: cuộn chính sidebar, không cuộn trang hay trang chủ iframe */
  const side=el.closest&&el.closest('#ux-side');
  if(side){const sr=side.getBoundingClientRect(),er=el.getBoundingClientRect();side.scrollTo({top:Math.max(0,side.scrollTop+er.top-sr.top-mt-8),behavior:RM?'auto':'smooth'});return}
@@ -14707,7 +14709,7 @@ load(location.hash.slice(1)||'go');
   li:(h,tk)=>{const v=h.d.v;
    const m=h.ph>=0&&v.ph[h.ph]?`<span class="gm">${hl(v.ph[h.ph][0],tk)} — ${hl(v.ph[h.ph][1],tk)}</span>`:'';
    return `<span class="gw" lang="en-US">${hl(v.w||v.v,tk)}</span><span class="gv">${hl(v.vi,tk)}</span>${v.cx?`<span class="cxtag">${TAGF(v)}</span>`:''}${m}`},
-  pick:(h,g,bi)=>{cg=g;cb=bi;uxKeepScroll(()=>load(h.d.v.v))},
+  pick:(h,g,bi)=>{cg=g;cb=bi;load(h.d.v.v);pgTo($('#card'))},
   ctx:()=>({g:cg,b:cb}),fmt:n=>`${n} / ${V.length} mục`,
   rank:h=>FREQ.v[h.d.v.v],primary:h=>h.d.v.g,phr:h=>!!h.d.v.cx,tail:h=>h.d.v.sn?1:0,
   group:(bi,g,h)=>{cb=bi;cg=g;load(firstV(g))}};
@@ -14808,7 +14810,7 @@ function cChips(){uxTrees.compare.sync();uxWordNavSync()}
 const cOpts={
  tokens:cbTokens,hits:cbFilter,smalls:h=>cSm[h.key],sel:h=>CMP[h.key]===cC,
  li:(h,tk)=>`<span lang="en-US">${cbMark(CMP[h.key].t,tk)}</span>`,
- pick:(h,g,bi)=>{cfg=g;cfb=bi;uxKeepScroll(()=>cLoad(CMP[h.key].k,true))},
+ pick:(h,g,bi)=>{cfg=g;cfb=bi;cLoad(CMP[h.key].k,true);pgTo(cmpAnchor())},
  ctx:()=>({g:cfg,b:cfb}),fmt:n=>`${n} / ${CMP.length} bộ so sánh`,
  rank:h=>FREQ.c[CMP[h.key].k],
  group:(bi,g,h)=>{cfb=bi;cfg=g;cLoad(CMP[firstC(g)].k,true)}};
@@ -15992,13 +15994,14 @@ function showUxAudioError(message){
   window.uxTopicBoxes[$('#mode-compare').getAttribute('aria-pressed')==='true'?'compare':'study'].open();
  });
  // Chọn xong một từ/nhóm trong drawer di động thì quay về bài học. Mở/thu gọn cây KHÔNG đóng drawer.
- const backToLesson=()=>{
+ const backToLesson=e=>{
   const mob=window.matchMedia('(max-width:820px)').matches,cmp=$('#mode-compare').getAttribute('aria-pressed')==='true';
-  /* R5: chọn trong danh sách bên trái không cuộn trang (mọi độ rộng). Di động: thu ngăn kéo về rail và chuyển focus tới tiêu đề (không cuộn). Desktop/tablet: không làm gì. */
+  /* R5/R6: chọn trong danh sách bên trái (và nút < >) không cuộn trang, ở mọi độ rộng. Chọn từ ô tìm kiếm trên thanh công cụ thì vẫn cuộn tới tiêu đề: pick() đã cuộn; trên di động cuộn lại sau khi thu ngăn kéo. */
   if(!mob)return;
+  const fromSearch=!!(e&&e.target&&e.target.closest&&e.target.closest('#gbar'));
   closeUxDrawer(false);
   const destination=cmp?$('#cmp-title'):$('#card');
-  if(destination){destination.setAttribute('tabindex','-1');destination.focus({preventScroll:true})}
+  if(destination){destination.setAttribute('tabindex','-1');destination.focus({preventScroll:true});if(fromSearch)pgTo(cmp?cmpAnchor():destination)}
  };
  // Chip chọn trực tiếp (không đi qua cây tìm kiếm)
  // Chọn hoàn tất từ cây tìm kiếm, cả chuột/chạm lẫn phím Enter (TREE2 phát 'treeselect')
