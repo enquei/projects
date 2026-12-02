@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Không có kết nối · enquei</title>
+		<meta name="theme-color" content="#0d1211" />
+		<style>
+			:root { color-scheme: dark light; --bg: #0d1211; --text: #f2f1ea; --muted: #a8afa9; --primary: #7fc2ae; --on-primary: #0d1211; }
+			@media (prefers-color-scheme: light) {
+				:root { --bg: #fcfbf7; --text: #1b2420; --muted: #56605a; --primary: #2e6a5c; --on-primary: #fcfbf7; }
+			}
+			* { box-sizing: border-box; }
+			body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--text); font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.5; text-align: center; }
+			main { max-width: 28rem; }
+			h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
+			p { color: var(--muted); margin: 0 0 1.5rem; }
+			button { min-height: 44px; padding: 0 1.5rem; border: 0; border-radius: 6px; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 600; cursor: pointer; }
+			button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>Không có kết nối mạng</h1>
+			<p>Bạn đang ngoại tuyến. Hãy kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại.</p>
+			<button type="button" onclick="location.href = '/projects/'">Thử lại</button>
+		</main>
+	</body>
+</html>

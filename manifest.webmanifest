@@ -1,0 +1,24 @@
+{
+	"id": "/projects/",
+	"name": "Enquei Projects",
+	"short_name": "Enquei",
+	"description": "Công cụ nhỏ và trang học tương tác: làm việc với AI, học tiếng Anh, khám phá khoa học.",
+	"lang": "vi",
+	"dir": "ltr",
+	"start_url": "/projects/",
+	"scope": "/projects/",
+	"display": "standalone",
+	"orientation": "any",
+	"background_color": "#0d1211",
+	"theme_color": "#0d1211",
+	"categories": ["education", "productivity"],
+	"icons": [
+		{ "src": "/projects/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+		{ "src": "/projects/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{ "src": "/projects/assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+	],
+	"screenshots": [
+		{ "src": "/projects/assets/icons/screenshot-narrow.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Thư viện ứng dụng trên điện thoại" },
+		{ "src": "/projects/assets/icons/screenshot-wide.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Thư viện ứng dụng trên máy tính" }
+	]
+}

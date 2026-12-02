@@ -7,6 +7,11 @@
 		<meta name="description" content="Công cụ nhỏ và trang học tương tác: làm việc với AI, học tiếng Anh, khám phá khoa học." />
 		<link rel="canonical" href="https://enquei.com/projects/" />
 
+		<!-- Ứng dụng web (PWA): để cài lên Android qua PWABuilder / Trusted Web Activity. -->
+		<link rel="manifest" href="/projects/manifest.webmanifest" />
+		<meta name="theme-color" content="#0d1211" />
+		<link rel="apple-touch-icon" href="/projects/assets/icons/apple-touch-icon.png" />
+
 		<!-- Bản xem trước khi chia sẻ link (Messenger, Zalo, Facebook, Slack, X...). -->
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="enquei" />
@@ -150,5 +155,12 @@
 				</article>
 			</li>
 		</template>
+		<script>
+			if ('serviceWorker' in navigator) {
+				window.addEventListener('load', function () {
+					navigator.serviceWorker.register('/projects/sw.js', { scope: '/projects/' }).catch(function () {});
+				});
+			}
+		</script>
 	</body>
 </html>
