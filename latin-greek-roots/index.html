@@ -576,10 +576,8 @@ function renderList(visible){
   // Roving tabindex: one Tab stop for the whole list (the selected root).
   b.setAttribute("tabindex",isCurrent?"0":"-1");
   b.innerHTML="<strong>"+escapeHtml(r.root)+"</strong><span>"+escapeHtml(r.meaning)+"</span>";
-  // event.detail is the click count: >0 for a real mouse/touch click, 0 for a
-  // click synthesised by Enter/Space (or el.click()). Only a pointer click keeps
-  // focus on the list; keyboard activation still jumps in to read the lesson.
-  b.addEventListener("click",event=>{if(isMob()&&mnav==="open")setMNav("rail");selectRoot(r,{pointer:event?.detail>0});});
+  // Chọn gốc từ trong danh sách bên trái (chuột, chạm hay phím Enter/Space): trang giữ nguyên vị trí, không cuộn tới tiêu đề bài học.
+  b.addEventListener("click",()=>uxKeepScroll(()=>{if(isMob()&&mnav==="open")setMNav("rail");selectRoot(r,{fromList:true});}));
   b.addEventListener("keydown",event=>onRootKeydown(event,visible,index));
   buttons.push(b);
  });
@@ -633,14 +631,18 @@ function selectRoot(r,options){
  render();
  // Arrow-key selection keeps focus in the sidebar list and does not scroll the page.
  if(options?.keepListFocus){focusSelectedRoot(true);return;}
- // Mouse/touch click, at every screen width: focus stays on the clicked root so
- // arrow keys work at once, and the page scrolls to the start of the lesson.
- // focusSelectedRoot(false) never scrolls, so it cannot pull the page back to the
- // list. On wide screens the sidebar is sticky and .root-list scrolls on its own
- // (max-height:65vh), so the clicked button stays visible after the page scrolls.
- if(options?.pointer){
+ // Chọn trong danh sách bên trái, ở mọi độ rộng: focus ở lại nút vừa chọn để dùng phím mũi tên
+ // ngay, và trang KHÔNG cuộn. focusSelectedRoot(false) không cuộn.
+ if(options?.fromList){
   focusSelectedRoot(false);
-  scrollToLesson();
+  return;
+ }
+ // Nút < >: bài được vẽ lại nên focus chuyển sang nút cùng tên trong bài mới (nếu bị tắt ở đầu/cuối
+ // danh sách thì sang nút còn lại), không cuộn trang.
+ if(options?.step){
+  const same=byId(options.step),other=byId(options.step==="prev"?"next":"prev");
+  const target=same&&!same.disabled?same:other;
+  target?.focus?.({preventScroll:true});
   return;
  }
  // Root choices always focus the new heading and scroll to the lesson start.
@@ -833,8 +835,9 @@ function render(){
  byId("mode-study").addEventListener("click",()=>setStudyMode("study"));
  byId("mode-practice").addEventListener("click",()=>setStudyMode("practice"));
  renderModeContent(r);
- byId("prev").addEventListener("click",()=>{if(position>0)selectRoot(visible[position-1]);});
- byId("next").addEventListener("click",()=>{if(position<visible.length-1)selectRoot(visible[position+1]);});
+ // Nút < > (Trước/Tiếp): đổi gốc từ, trang giữ nguyên vị trí, không cuộn tới tiêu đề.
+ byId("prev").addEventListener("click",()=>{if(position>0)uxKeepScroll(()=>selectRoot(visible[position-1],{step:"prev"}));});
+ byId("next").addEventListener("click",()=>{if(position<visible.length-1)uxKeepScroll(()=>selectRoot(visible[position+1],{step:"next"}));});
 }
 
 // Sidebar layout never re-renders ROOTS, so category/search/current lesson and TTS state survive.
@@ -900,7 +903,12 @@ function placeSideToggle(){
  else if(!m&&sideToggle.parentNode!==toolbar){toolbar.prepend(sideToggle);sideToggle.classList.remove("side-fold");sideToggle.textContent="";}
  syncSideToggle();
 }
-function setMNav(s){
+/* Giữ nguyên vị trí màn hình khi đổi nội dung hoặc trạng thái danh sách. Khi nội dung cũ bị thay, trang có thể ngắn lại trong chốc lát và Safari/WebKit kéo vị trí cuộn theo (Chromium thì không). Vì vậy giữ tạm chiều cao trang, chạy fn, rồi trả lại vị trí cũ nếu bị lệch. */
+function uxKeepScroll(fn){const de=document.documentElement,y=scrollY,mh=de.style.minHeight;de.style.minHeight=de.scrollHeight+'px';
+ const fix=()=>{if(Math.abs(scrollY-y)>1)scrollTo(0,y)};
+ try{return fn()}finally{fix();requestAnimationFrame(()=>requestAnimationFrame(()=>{fix();de.style.minHeight=mh}))}}
+function setMNav(s){uxKeepScroll(()=>uxSetMNavNow(s))}
+function uxSetMNavNow(s){
  mnav=s;workspace.dataset.mnav=s;
  hideSuggestions();
  syncSideToggle();
