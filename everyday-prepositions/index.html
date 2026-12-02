@@ -559,7 +559,7 @@ body{padding:var(--space-3) max(var(--space-3),env(safe-area-inset-right,0px)) v
 .ux-split-right{display:none}
 body.ux-resizing{cursor:col-resize;user-select:none;-webkit-user-select:none}
 body.ux-resizing *{cursor:col-resize!important}
-.ux-shell.ux-collapsed .ux-split-left{visibility:hidden;pointer-events:none}
+.ux-shell.ux-collapsed .ux-split-left{justify-self:start;width:12px;margin-left:-6px} /* vẫn kéo được ở mép dải icon để mở lại */
 @media(max-width:820px){
 .ux-split-left{display:none}
 }
@@ -600,37 +600,45 @@ body.ux-resizing *{cursor:col-resize!important}
 .ux-content .stagewrap{grid-column:3;grid-row:1;width:auto;padding-top:var(--space-8)}
 /* hình hoạt cảnh nằm cùng hàng với từ lớn: đầu hình ngang đầu từ lớn (cùng lề trên với #info) */
 .ux-content .main>.ux-split-right{display:block;grid-column:2;grid-row:1;align-self:stretch;min-height:120px}
-.ux-content .main[data-scene="closed"]{grid-template-columns:minmax(0,1fr)}
-.ux-content .main[data-scene="closed"] .ux-split-right{display:none}
+.ux-content .main[data-scene="closed"]{grid-template-columns:minmax(0,1fr) 14px}
+.ux-content .main[data-scene="closed"] .ux-split-right{display:block} /* tay keo còn ở mép phải để mở lại hoạt cảnh */
 }
 .ux-toast{position:fixed;right:var(--space-4);bottom:var(--space-4);z-index:120;background:var(--text-primary);color:var(--surface-raised);box-shadow:var(--shadow-2);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--fs-small);max-width:min(380px,calc(100vw - 32px))}
 .ux-backdrop{display:none}
 .ux-scene-bar{display:none}
+@keyframes ux-drawer-in{from{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.ux-side.ux-drawer-open{animation:none}}
 @media(max-width:820px){
 body{padding:0}
 .wrap{border:0;border-radius:0;overflow:visible}
 .ux-top{min-height:58px;padding:var(--space-2) max(var(--space-3),env(safe-area-inset-right,0px)) var(--space-2) max(var(--space-3),env(safe-area-inset-left,0px))}
 .ux-logo{font-size:var(--fs-body-lg)}
 .ux-brand .ux-title{font-size:var(--fs-small)}
-.ux-shell,.ux-shell.ux-collapsed{display:block}
+.ux-shell,.ux-shell.ux-collapsed{--ux-rail-w:44px;display:grid;grid-template-columns:var(--ux-rail-w) minmax(0,1fr)}
+.ux-shell[data-nav="hidden"],.ux-shell[data-nav="hidden"].ux-collapsed{display:block}
 .ux-bar{padding:0 max(var(--space-3),env(safe-area-inset-right,0px)) 0 max(var(--space-3),env(safe-area-inset-left,0px))}
 .ux-bar .combo{position:static}
 .ux-bar .cbpop{left:var(--space-3);right:var(--space-3)}
 .ux-bar #ux-scene-toggle svg{transform:rotate(90deg)}
 .ux-bar #ux-scene-toggle[aria-expanded="false"] svg{transform:rotate(-90deg)}
 .ux-content{padding:var(--space-5) var(--space-4) var(--space-6)}
-/* Di động (<=820px): bỏ danh sách bên trái (ngăn kéo) và mũi tên "Thu gọn/Mở danh sách"; điều hướng bằng ô tìm kiếm ở thanh công cụ. Giữ lại thanh chọn chế độ Từ vựng | So sánh (nằm trong aside nên aside chỉ display:contents), vì bỏ nó thì không vào được phần So sánh. */
-.ux-side{display:contents}
-.ux-side-head,#ux-nav-study,#ux-nav-compare,.ux-backdrop,#ux-nav-open{display:none!important}
-.ux-modes{flex-direction:row;gap:var(--space-2);margin:0;padding:var(--space-3) var(--space-4) 0}
-.ux-mode{flex:1 1 0;justify-content:center;width:auto;border:1px solid var(--border-subtle);text-align:center}
-.ux-mode[aria-pressed="true"]{border-color:var(--accent)}
-/* Mũi tên Hoạt cảnh: ở di động nằm ngay trên khung cảnh (hàng #ux-scene-bar), không ở thanh công cụ trên cùng cách khung cảnh cả màn hình */
+/* Di động (<=820px): danh sách bên trái có 3 trạng thái, ghi ở #ux-shell[data-nav]: open = ngăn kéo đầy đủ + nền mờ; rail = dải icon chế độ 44px nằm trong luồng (nội dung dịch sang phải nên không bị che); hidden = ẩn hẳn. Chọn mục chỉ thu từ open xuống rail; ẩn hẳn chỉ bằng mũi tên "Thu gọn danh sách". */
+.ux-content{grid-column:2;grid-row:1;min-width:0}
+.ux-side{grid-column:1;grid-row:1;position:relative;top:auto;align-self:stretch;height:auto;overflow:visible;display:flex;flex-direction:column;align-items:center;padding:var(--space-3) 0!important;border-right:1px solid var(--border-subtle);cursor:pointer}
+.ux-shell[data-nav="hidden"] .ux-side{display:none}
+.ux-side:not(.ux-drawer-open) .ux-side-head,.ux-side:not(.ux-drawer-open) #ux-nav-study,.ux-side:not(.ux-drawer-open) #ux-nav-compare{display:none}
+.ux-side:not(.ux-drawer-open) .ux-modes{position:sticky;top:calc(var(--bar-h) + var(--space-3));align-items:center;gap:var(--space-3);margin:0}
+.ux-side:not(.ux-drawer-open) .ux-mode{position:relative;justify-content:center;width:var(--btn-icon);height:var(--btn-icon);min-height:0;padding:0;border-radius:50%}
+.ux-side:not(.ux-drawer-open) .ux-mode::after{content:"";position:absolute;inset:calc((100% - 44px)/2)}
+.ux-side:not(.ux-drawer-open) .ux-mode span{display:none}
+.ux-side.ux-drawer-open{position:fixed;top:var(--ux-drawer-top,0px);bottom:0;left:0;z-index:82;width:min(320px,86vw);height:calc(100vh - var(--ux-drawer-top,0px));height:calc(100dvh - var(--ux-drawer-top,0px));max-height:none;display:block;overflow-y:auto;background:var(--surface-base);box-shadow:var(--shadow-2);padding:var(--space-4)!important;border-right:0;cursor:auto;animation:ux-drawer-in var(--dur-base) var(--ease)}
+.ux-backdrop.ux-drawer-open{display:block;position:fixed;inset:var(--ux-drawer-top,0px) 0 0;z-index:81;background:var(--scrim)}
+.ux-side.ux-drawer-open .ux-side-head{display:flex;align-items:center;justify-content:flex-end;min-height:44px;margin-bottom:var(--space-3)}
+/* Mũi tên Hoạt cảnh: ở di động nằm ngay trên khung cảnh (hàng #ux-scene-bar) và dùng kiểu nút .ux-ib.ux-fold như nút "Thu gọn" của "Các bước hoạt cảnh" (JS đổi class và icon); không còn nằm ở thanh công cụ trên cùng cách khung cảnh cả màn hình. Khung cảnh là khối nội tuyến, không có thanh chia hay bảng cạnh bên. */
 .ux-scene-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:44px;margin:0 var(--space-1) calc(var(--space-3) * -1)}
 .ux-scene-bar-t{font-size:var(--fs-body);font-weight:var(--fw-bold);line-height:var(--lh-snug)}
 .ux-scene-bar #ux-scene-toggle{margin-left:auto}
-.ux-scene-bar #ux-scene-toggle svg{transform:rotate(-90deg)}
-.ux-scene-bar #ux-scene-toggle[aria-expanded="false"] svg{transform:rotate(90deg)}
+.ux-split-right{display:none!important}
 .ux-content .cmpwrap{grid-template-columns:1fr}
 .ux-content .cmpwrap .cpanel{max-width:540px}
 .ux-content .stagewrap{width:min(100%,470px)}
@@ -5080,26 +5088,36 @@ function syncUxSidebar(compare){
  study.hidden=!!compare;comp.hidden=!compare;
  const gs=document.getElementById('gsearch'),cs=document.getElementById('cmpnav'),st=document.getElementById('ux-scene-toggle'),ts=document.getElementById('topicnav-s'),tc=document.getElementById('topicnav-c');
  if(gs)gs.hidden=!!compare;if(cs)cs.hidden=!compare;if(st)st.hidden=!!compare;if(ts)ts.hidden=!!compare;if(tc)tc.hidden=!compare;
- closeUxDrawer(false);
  if(typeof uxTrees!=='undefined')requestAnimationFrame(()=>uxTrees[compare?'compare':'study'].reveal());
+}
+/* Di động (<=820px): danh sách bên trái có 3 trạng thái, ghi ở #ux-shell[data-nav]:
+   open = ngăn kéo đầy đủ + nền mờ (nội dung inert); rail = dải icon chế độ 44px nằm trong luồng (nội dung dịch sang phải nên không bị che);
+   hidden = ẩn hẳn (aside inert, display:none). Chọn mục / bấm nền mờ / Esc / nút đóng: open -> rail (một cấp).
+   Chỉ mũi tên "Thu gọn danh sách" ẩn hẳn; chạm dải rail, hoặc mũi tên khi đang ẩn: mở danh sách. Desktop/tablet không dùng data-nav (dùng .ux-collapsed). */
+function uxNavState(){return document.getElementById('ux-shell').dataset.nav||''}
+function setUxNav(s){
+ const shell=document.getElementById('ux-shell'),side=document.getElementById('ux-side'),back=document.getElementById('ux-backdrop'),open=s==='open';
+ shell.dataset.nav=s;
+ side.classList.toggle('ux-drawer-open',open);back.classList.toggle('ux-drawer-open',open);back.hidden=!open;
+ document.body.classList.toggle('ux-lock-scroll',open);
+ syncNavToggle();syncUxInert();
+}
+function uxNavReset(){
+ const shell=document.getElementById('ux-shell');
+ if(uxIsMobile())setUxNav('rail');
+ else{delete shell.dataset.nav;document.getElementById('ux-side').classList.remove('ux-drawer-open');const b=document.getElementById('ux-backdrop');b.classList.remove('ux-drawer-open');b.hidden=true;document.body.classList.remove('ux-lock-scroll');syncNavToggle();syncUxInert()}
 }
 function closeUxDrawer(restore=false){
  const side=document.getElementById('ux-side'),back=document.getElementById('ux-backdrop'),trigger=document.getElementById('ux-nav-open');
  if(!side||!back||!trigger)return;
  const wasOpen=side.classList.contains('ux-drawer-open');
- side.classList.remove('ux-drawer-open');back.classList.remove('ux-drawer-open');back.hidden=true;
- document.body.classList.remove('ux-lock-scroll');
- syncNavToggle();syncUxInert();
+ if(wasOpen)setUxNav('rail');else{syncNavToggle();syncUxInert()}
  if(restore&&wasOpen)trigger.focus({preventScroll:true});
 }
 function openUxDrawer(){
- if(uxIsMobile())return; /* ngăn kéo danh sách đã bỏ trên di động (<=820px) */
- const side=$('#ux-side'),back=$('#ux-backdrop');
  /* ngăn kéo nằm dưới thanh công cụ để ô tìm kiếm và mũi tên vẫn dùng được */
  document.documentElement.style.setProperty('--ux-drawer-top',Math.max(0,Math.round($('#gbar').getBoundingClientRect().bottom))+'px');
- side.classList.add('ux-drawer-open');back.hidden=false;back.classList.add('ux-drawer-open');
- document.body.classList.add('ux-lock-scroll');
- syncNavToggle();syncUxInert();
+ setUxNav('open');
  $('#ux-side-close').focus({preventScroll:true});
  requestAnimationFrame(()=>uxTrees[$('#mode-compare').getAttribute('aria-pressed')==='true'?'compare':'study'].reveal());
 }
@@ -5108,7 +5126,7 @@ function uxIsMobile(){return window.matchMedia('(max-width:820px)').matches}
 function uxWide(){return window.matchMedia('(min-width:601px)').matches}
 /* Sau khi chọn một chủ đề ở ô "Tìm chủ đề": mở sidebar (dải icon -> mở rộng; 601-820px -> ngăn kéo), cây đã mở tới nhóm và chọn mục đầu tiên; cuộn tới mục đó */
 function uxTopicShown(mode){
- if(uxIsMobile()){pgTo(mode==='study'?$('#card'):$('#cmpnote'))}
+ if(uxIsMobile()){if(!$('#ux-side').classList.contains('ux-drawer-open'))openUxDrawer()}
  else{
   if($('#ux-shell').classList.contains('ux-collapsed'))setUxCollapsed(false);
   pgTo(mode==='study'?$('#card'):$('#cmpnote'));
@@ -5118,11 +5136,11 @@ function uxTopicShown(mode){
 /* Mũi tên danh sách: aria-expanded, nhãn và tooltip theo trạng thái (desktop: cột đang mở rộng; di động: ngăn kéo đang mở) */
 function syncNavToggle(){
  const b=document.getElementById('ux-nav-open');if(!b)return;
- const open=uxIsMobile()?document.getElementById('ux-side').classList.contains('ux-drawer-open'):!document.getElementById('ux-shell').classList.contains('ux-collapsed');
+ const open=uxIsMobile()?uxNavState()!=='hidden':!document.getElementById('ux-shell').classList.contains('ux-collapsed');
  const l=open?'Thu gọn danh sách':'Mở danh sách';
  b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',l);b.title=l;
  /* Mục chế độ: chỉ có tooltip khi sidebar thu thành dải icon (lúc đó nút chỉ còn icon); khi đang hiện chữ thì không */
- const rail=!uxIsMobile()&&document.getElementById('ux-shell').classList.contains('ux-collapsed');
+ const rail=uxIsMobile()?uxNavState()==='rail':document.getElementById('ux-shell').classList.contains('ux-collapsed');
  document.querySelectorAll('.ux-mode').forEach(m=>{if(rail)m.title=m.getAttribute('aria-label');else m.removeAttribute('title')});
 }
 /* Đóng = thật sự không focus được: ngăn kéo di động khi đóng, và cột danh sách khi đã thu gọn trên desktop, đều inert.
@@ -5131,7 +5149,7 @@ function syncUxInert(){
  const side=document.getElementById('ux-side'),shell=document.getElementById('ux-shell');
  if(!side||!shell)return;
  const mobile=uxIsMobile(),open=side.classList.contains('ux-drawer-open');
- side.inert=false; /* di động không còn ngăn kéo; aside (display:contents) vẫn chứa thanh chọn chế độ nên không được inert */
+ side.inert=mobile&&uxNavState()==='hidden';
  const behind=mobile&&open;
  document.querySelectorAll('.ux-content,.ux-footer').forEach(n=>{n.inert=behind});
 }
@@ -5166,15 +5184,21 @@ function showUxAudioError(message){
  syncUxSidebar($('#mode-compare').getAttribute('aria-pressed')==='true');
  syncUxSceneToggle();
  $('#ux-nav-open').addEventListener('click',()=>{
-  if(uxIsMobile()){if($('#ux-side').classList.contains('ux-drawer-open'))closeUxDrawer(false);else openUxDrawer()}
+  if(uxIsMobile()){if(uxNavState()==='hidden')openUxDrawer();else setUxNav('hidden')}
   else setUxCollapsed(!$('#ux-shell').classList.contains('ux-collapsed'));
  });
  $('#ux-side-close').addEventListener('click',()=>closeUxDrawer(true));
+ /* Chạm vào dải rail (icon chế độ hoặc khoảng trống) thì mở danh sách đầy đủ; icon chế độ vẫn đổi chế độ trước. */
+ /* Ghi trạng thái ở pha capture: nếu cú chạm làm danh sách đóng về rail (chọn mục) thì cùng cú chạm đó không được mở lại. */
+ $('#ux-side').addEventListener('click',()=>{$('#ux-side')._railAtTap=uxNavState()==='rail'},true);
+ $('#ux-side').addEventListener('click',()=>{if(uxIsMobile()&&$('#ux-side')._railAtTap)openUxDrawer()});
  $('#ux-backdrop').addEventListener('click',()=>closeUxDrawer(true));
  $('#ux-scene-toggle').addEventListener('click',()=>setUxScene($('#card').dataset.scene==='closed'));
- /* Di động (<=820px): mũi tên Hoạt cảnh chuyển xuống hàng #ux-scene-bar ngay trên khung cảnh; desktop trả về cuối thanh công cụ. Là cùng một nút nên trình xử lý click và nhãn giữ nguyên. */
- {const btn=$('#ux-scene-toggle'),bar=$('#ux-scene-bar'),home=$('#gbar');
-  const place=()=>{const m=uxIsMobile();bar.hidden=!m;if(m){if(btn.parentNode!==bar)bar.appendChild(btn)}else if(btn.parentNode!==home)home.appendChild(btn)};
+ /* Di động (<=820px): mũi tên Hoạt cảnh chuyển xuống hàng #ux-scene-bar ngay trên khung cảnh và đổi sang kiểu nút "Thu gọn" của danh sách bước (.ux-ib.ux-fold: tròn, chevron xuống khi thu gọn, lên khi đang mở); desktop trả về cuối thanh công cụ với icon cũ. Là cùng một nút nên click, nhãn, aria và trạng thái lưu giữ nguyên. */
+ {const btn=$('#ux-scene-toggle'),bar=$('#ux-scene-bar'),home=$('#gbar'),icoTool=btn.innerHTML,icoFold='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
+  const place=()=>{const m=uxIsMobile();bar.hidden=!m;
+   if(m&&btn.parentNode!==bar){bar.appendChild(btn);btn.classList.remove('ux-arrow');btn.classList.add('ux-fold');btn.innerHTML=icoFold}
+   else if(!m&&btn.parentNode!==home){home.appendChild(btn);btn.classList.remove('ux-fold');btn.classList.add('ux-arrow');btn.innerHTML=icoTool}};
   place();window.matchMedia('(max-width:820px)').addEventListener('change',place)}
  /* bắt đầu tìm kiếm thì đóng ngăn kéo (di động) */
  $('#gbar').addEventListener('focusin',e=>{if(uxIsMobile()&&e.target.closest&&e.target.closest('.combo'))closeUxDrawer(false)});
@@ -5189,41 +5213,53 @@ function showUxAudioError(message){
  function splitter(o){
   const el=o.el;let drag=null,raf=0;
   const bounds=()=>{const mn=o.min(),mx=Math.max(mn,o.max());return [mn,mx]};
-  const sync=()=>{if(!el.getClientRects().length)return;const [mn,mx]=bounds(),n=Math.round(clampN(o.now(),mn,mx));
+  const sync=()=>{if(!el.getClientRects().length)return;if(o.isCollapsed()){el.setAttribute('aria-valuenow','0');el.setAttribute('aria-valuetext','Đã thu gọn');return}const [mn,mx]=bounds(),n=Math.round(clampN(o.now(),mn,mx));
    el.setAttribute('aria-valuemin',String(mn));el.setAttribute('aria-valuemax',String(Math.round(mx)));el.setAttribute('aria-valuenow',String(n));el.setAttribute('aria-valuetext',n+' px')};
-  const apply=px=>{const [mn,mx]=bounds();o.apply(Math.round(clampN(px,mn,mx)));sync()};
+  const SNAP=40; /* kéo vượt mức tối thiểu thêm 40px (hoặc nhấn phím thêm một lần khi đã ở mức tối thiểu) thì thu gọn đúng như bấm nút */
+  let lastW; /* độ rộng đích gần nhất: getBoundingClientRect đo giữa chừng khi lưới đang chuyển động */
+  const curW=()=>lastW!==undefined?lastW:o.now();
+  const apply=(px,kbd)=>{const [mn,mx]=bounds();
+   if(o.collapse&&!o.isCollapsed()&&(kbd?(px<mn&&curW()<=mn+1):px<mn-SNAP)){lastW=undefined;o.collapse();sync();return true}
+   lastW=Math.round(clampN(px,mn,mx));o.apply(lastW);sync();return false};
   const end=()=>{if(!drag)return;cancelAnimationFrame(raf);drag=null;document.body.classList.remove('ux-resizing');el.classList.remove('ux-active');sync()};
   el.addEventListener('pointerdown',e=>{
    if(e.pointerType==='mouse'&&e.button!==0)return;
-   e.preventDefault();drag={x:e.clientX,w:o.now()};
+   e.preventDefault();drag={x:e.clientX,w:o.isCollapsed()?0:o.now()};
    try{el.setPointerCapture(e.pointerId)}catch(_){}
    document.body.classList.add('ux-resizing');el.classList.add('ux-active');el.focus({preventScroll:true});
   });
   el.addEventListener('pointermove',e=>{
    if(!drag)return;const x=e.clientX;cancelAnimationFrame(raf);
-   raf=requestAnimationFrame(()=>{if(drag)apply(drag.w+o.dir*(x-drag.x))});
+   raf=requestAnimationFrame(()=>{if(!drag)return;const t=drag.w+o.dir*(x-drag.x);
+    if(o.isCollapsed()){const [mn]=bounds();if(t>=mn*.5){lastW=Math.round(Math.max(mn,t));o.expand(lastW);sync();drag={x,w:lastW}}return} /* dùng độ rộng đích, không đo lại: lưới đang chuyển động nên đo được ~56px */
+    if(apply(t))end()});
   });
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,end));
   el.addEventListener('keydown',e=>{
    const big=e.shiftKey?64:16,[mn,mx]=bounds();let n=null;
-   if(e.key==='ArrowRight')n=o.now()+o.dir*big;else if(e.key==='ArrowLeft')n=o.now()-o.dir*big;
+   if(e.key==='ArrowRight')n=curW()+o.dir*big;else if(e.key==='ArrowLeft')n=curW()-o.dir*big;
    else if(e.key==='Home')n=mn;else if(e.key==='End')n=mx;
-   else if(e.key==='Enter'){e.preventDefault();o.reset();sync();return}
-   if(n===null)return;e.preventDefault();apply(n);
+   else if(e.key==='Enter'){e.preventDefault();if(o.isCollapsed())o.expand();lastW=undefined;o.reset();sync();return}
+   if(n===null)return;e.preventDefault();
+   if(o.isCollapsed()){if(e.key==='End'||(e.key==='ArrowRight'?o.dir>0:e.key==='ArrowLeft'?o.dir<0:false)){lastW=mn;o.expand(mn);sync()}return}
+   apply(n,true);
   });
-  el.addEventListener('dblclick',()=>{o.reset();sync()});
+  el.addEventListener('dblclick',()=>{lastW=undefined;o.reset();sync()});
   return {sync,reset:()=>{o.reset();sync()}};
  }
  const sideEl=$('#ux-side'),sceneEl=$('#ux-scene');
  const splitL=splitter({el:$('#ux-split-left'),dir:1,min:()=>220,max:()=>Math.min(480,shell.clientWidth-440),now:()=>sideEl.getBoundingClientRect().width,
-  apply:px=>shell.style.setProperty('--ux-left',px+'px'),reset:()=>shell.style.removeProperty('--ux-left')});
+  apply:px=>shell.style.setProperty('--ux-left',px+'px'),reset:()=>shell.style.removeProperty('--ux-left'),
+  isCollapsed:()=>shell.classList.contains('ux-collapsed'),collapse:()=>setUxCollapsed(true),expand:px=>{setUxCollapsed(false);if(px)shell.style.setProperty('--ux-left',px+'px')}});
  const splitR=splitter({el:$('#ux-split-right'),dir:-1,min:()=>280,max:()=>mainEl.clientWidth-454,now:()=>sceneEl.getBoundingClientRect().width,
-  apply:px=>mainEl.style.setProperty('--ux-scene',px+'px'),reset:()=>mainEl.style.removeProperty('--ux-scene')});
+  apply:px=>mainEl.style.setProperty('--ux-scene',px+'px'),reset:()=>mainEl.style.removeProperty('--ux-scene'),
+  isCollapsed:()=>$('#card').dataset.scene==='closed',collapse:()=>setUxScene(false),expand:px=>{setUxScene(true);if(px)mainEl.style.setProperty('--ux-scene',px+'px')}});
  if(window.ResizeObserver){const ro=new ResizeObserver(()=>{splitL.sync();splitR.sync()});[shell,mainEl,sideEl,sceneEl].forEach(n=>ro.observe(n))}
  splitL.sync();splitR.sync();
  syncUxInert();
  syncNavToggle();
- window.matchMedia('(max-width:820px)').addEventListener('change',()=>{closeUxDrawer(false);syncUxInert();syncNavToggle()});
+ uxNavReset();
+ window.matchMedia('(max-width:820px)').addEventListener('change',uxNavReset);
  /* qua mốc 600px: chữ mờ (>600px không có dấu ba chấm) và đóng danh sách của ô "Tìm chủ đề" khi nó bị ẩn */
  const syncSearchPlaceholders=()=>{const w=uxWide();$('#gq').placeholder=w?'Tìm từ vựng':'Tìm từ vựng…';$('#cbq').placeholder=w?'Tìm bộ so sánh':'Tìm bộ so sánh…'};
  syncSearchPlaceholders();
