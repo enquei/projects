@@ -339,7 +339,7 @@ h2.sec{margin:0 0 4px;font-size:20px;font-weight:700}
 .gl .gw mark{color:var(--ink)}
 .mainzone{display:flex;flex-direction:column;gap:var(--space-6)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:50;background:var(--bg)}
-#card,#bigname,#cbigname,#cmpnote,#cmp-title,#ux-shell{scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
+#card,#bigname,#cbigname,#cmpnote,#cmp-title,#ux-wordnav,#ux-shell{scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
 .bigname{display:flex;align-items:center;gap:var(--space-2);font-size:var(--fs-body);font-weight:700;color:var(--ink);min-width:0}
 .bigico{flex:none;display:inline-flex;color:var(--soft)}
 .bigname #bigtxt{min-width:0;overflow-wrap:anywhere}
@@ -3182,6 +3182,8 @@ const P_NG=[
 /* Danh sách chọn hai tầng: nhóm lớn > nhóm nhỏ > mục. Nhóm lớn đóng mở được; gõ tìm thì mở hết. */
 const FREQ={"v":{"on":6.91,"above":5.2,"over":6.08,"below":5.05,"under":5.73,"beneath":4.24,"underneath":4.08,"in":7.27,"into":6.11,"out":6.38,"out-of":6.34,"within":5.44,"onto":4.77,"off":5.93,"up":6.39,"down":5.88,"through":5.87,"along":5.38,"across":5.25,"to":7.43,"from":6.63,"near":5.29,"next-to":5.69,"by":6.66,"opposite":4.62,"at":6.7,"with":6.85,"without":5.69,"for":7.01,"against":5.68,"about":6.4,"before":5.93,"after":6.11,"during":5.72,"inside":5.19,"outside":5.25,"around":5.77,"past":5.36,"toward":4.72,"between":5.77,"among":5.31,"behind":5.29,"beside":4.19,"since":5.75,"until":5.61,"of":7.4,"as":6.77,"in-front-of":5.27,"amongst":4.31,"beyond":4.98,"alongside":4.45,"towards":5.06,"via":5.02,"away-from":5.58,"across-from":5.23,"back-to":6.02,"as-far-as":5.46,"till":4.79,"throughout":4.99,"up-to":6.35,"prior-to":4.85,"according-to":5.28,"because-of":6.01,"due-to":5.35,"owing-to":3.73,"thanks-to":5.42,"on-account-of":5.2,"as-a-result-of":5.16,"in-support-of":5.52,"in-favor-of":4.58,"for-the-sake-of":4.4,"on-behalf-of":4.42,"in-exchange-for":4.85,"like":6.41,"per":5.45,"by-means-of":5.41,"regarding":4.67,"concerning":4.31,"relating-to":4.21,"in-relation-to":4.31,"in-connection-with":4.76,"together-with":5.44,"along-with":5.37,"unlike":4.57,"than":6.13,"versus":4.32,"compared-with":4.91,"compared-to":4.92,"in-contrast-to":4.46,"as-opposed-to":4.51,"instead-of":5.24,"despite":5.0,"given":5.41,"considering":4.64,"in-spite-of":4.04,"regardless-of":4.48,"depending-on":4.56,"in-case-of":5.54,"subject-to":4.96,"except":5.02,"besides":4.63,"excluding":3.92,"including":5.52,"except-for":5.02,"apart-from":4.77,"aside-from":4.59,"other-than":5.84,"in-addition-to":5.0,"as-for":6.57,"with-regard-to":4.36,"in-terms-of":5.09,"with-respect-to":5.02,"approximately":4.64,"in-excess-of":4.21,"on-top-of":5.54,"at-the-bottom-of":4.83,"at-the-end-of":5.63,"in-the-middle-of":5.17,"in-the-course-of":5.43,"all-over":5.95,"per-person":5.2,"such-as":5.79,"in-view-of":5.18,"on-the-way-to":5.94,"half-past":5.08,"as-of":6.68,"within-reach-of":4.82,"after-all":5.97,"turn-into":5.26,"divide-into":4.11,"down-the-road":5.15,"as-far-as-i-am-concerned":4.64,"play-against":5.34,"with-the-exception-of":4.35,"give-or-take":5.46,"in-the-region-of":5.0},"c":{"on-onto-off":5.87,"in-into":6.69,"out-outof":6.36,"above-over-below":5.44,"under-beneath-underneath":4.68,"up-down":6.13,"to-from":7.03,"through-along-across":5.5,"near-next-to":5.49,"by-at":6.68,"opposite-next-to":5.16,"with-without":6.27,"before-after-during":5.92,"inside-outside":5.22,"between-among":5.54,"to-toward":6.07,"around-past-toward":5.28,"since-until-for":6.12,"behind-in-front-of":5.28,"beyond-across":5.12,"along-alongside":4.92,"among-amongst":4.81,"toward-towards":4.89,"toward-away-from":5.15,"across-across-from":5.24,"to-back-to":6.72,"to-as-far-as":6.45,"through-via":5.45,"at-on-in-time":6.96,"until-till-by":5.69,"during-throughout":5.36,"before-prior-to":5.39,"up-to-until":5.98,"out-of-off-from":6.3,"from-by-via-according-to":5.9,"because-of-due-to-owing-to":5.03,"thanks-to-on-account-of-as-a-result-of":5.26,"cause-from-for-out-of-through":6.46,"for-to-toward-gift":6.39,"in-support-of-in-favor-of":5.05,"for-the-sake-of-on-behalf-of":4.41,"way-to-school":6.12,"like-as":6.59,"about-regarding-concerning":5.13,"relating-to-in-relation-to-in-connection-with":4.43,"with-together-with-along-with":5.89,"like-unlike":5.49,"compared-with-compared-to":4.92,"unlike-in-contrast-to-as-opposed-to":4.51,"as-opposed-to-instead-of":4.88,"versus-against":5.0,"despite-in-spite-of-regardless-of":4.51,"given-considering":5.03,"depending-on-subject-to-in-case-of":5.02,"except-except-for-excluding":4.65,"apart-from-aside-from-other-than":5.07,"besides-in-addition-to-along-with":5.0,"including-excluding":4.72,"without-except":5.36,"as-for-in-terms-of-with-regard-to":5.34,"regarding-with-regard-to-with-respect-to":4.68,"about-on-of-chu-de":6.9,"about-around-approximately":5.6,"over-above-in-excess-of-beyond":5.12,"at-by-per-so-lieu":6.27,"between-from-to-up-to":6.23,"under-below-within":5.41,"on-top-of-on-above":5.88,"at-the-bottom-of-below-beneath":4.71,"at-the-end-of-at-till":5.71,"in-the-middle-of-between-amongst":5.08,"in-the-course-of-during-throughout":5.38,"all-over-around-throughout":5.57,"such-as-including-excluding":5.08,"half-past-past-since":5.4,"as-of-since-from":6.35,"within-reach-of-within-near":5.18,"into-turn-into-divide-into":5.16,"down-the-road-down-along":5.36,"exception-excluding-except":4.43,"approx-give-or-take-region":5.03,"play-against-versus":4.83,"per-person-per":5.33}};
 /* cuộn chỉ trong trang (scrollIntoView còn cuộn cả khung bên ngoài chứa trang) */
+/* Chế độ So sánh: nếu hàng #ux-wordnav đang hiện (di động) thì cuộn tới hàng này để thấy cả tên nhóm, nút Từ trước/kế tiếp (khi danh sách ẩn hẳn) và tiêu đề cụm ngay bên dưới; desktop/tablet không có hàng này nên cuộn tới #cmp-title. */
+function cmpAnchor(){const n=document.getElementById('ux-wordnav');return n&&n.offsetParent!==null?n:$('#cmp-title')}
 function pgTo(el){if(!el)return;const mt=parseFloat(getComputedStyle(el).scrollMarginTop)||0;
  /* Phần tử nằm trong sidebar/drawer: cuộn chính sidebar, không cuộn trang hay trang chủ iframe */
  const side=el.closest&&el.closest('#ux-side');
@@ -3833,7 +3835,7 @@ function uxWordNavSync(){
 function uxWordNavClick(e){
  const b=e.target.closest('button[data-wstep]');if(!b||b.disabled)return;
  const T=uxWordNavTree();
- if(T.step(+b.dataset.wstep)&&T===uxTrees.compare)pgTo($('#cmp-title'));
+ if(T.step(+b.dataset.wstep)&&T===uxTrees.compare)pgTo(cmpAnchor());
 }
 document.getElementById('ux-side').addEventListener('click',uxWordNavClick);
 document.getElementById('ux-wordnav').addEventListener('click',uxWordNavClick);
@@ -4201,7 +4203,7 @@ function cChips(){uxTrees.compare.sync();uxWordNavSync()}
 const cOpts={
  tokens:cbTokens,hits:cbFilter,smalls:h=>cSm[h.key],sel:h=>CMP[h.key]===cC,
  li:(h,tk)=>`<span lang="en-US">${cbMark(CMP[h.key].t,tk)}</span>`,
- pick:(h,g,bi)=>{cfg=g;cfb=bi;cLoad(CMP[h.key].k,true);pgTo($('#cmp-title'))},
+ pick:(h,g,bi)=>{cfg=g;cfb=bi;cLoad(CMP[h.key].k,true);pgTo(cmpAnchor())},
  ctx:()=>({g:cfg,b:cfb}),fmt:n=>`${n} / ${CMP.length} bộ so sánh`,
  rank:h=>FREQ.c[CMP[h.key].k],
  group:(bi,g,h)=>{cfb=bi;cfg=g;cLoad(CMP[firstC(g)].k,true)}};
@@ -4282,7 +4284,7 @@ function cLoad(k,auto){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-c],[data-cx],.crow[data-ci]');if(!b)return;
  if(b.dataset.c){cLoad(b.dataset.c,true)}
- else if(b.dataset.cx){cLoad(b.dataset.cx,true);setStoryboardMode('compare',false);pgTo($('#cmp-title'))}
+ else if(b.dataset.cx){cLoad(b.dataset.cx,true);setStoryboardMode('compare',false);pgTo(cmpAnchor())}
  else{const i=+b.dataset.ci;if(i===0)cSnap(false);else cGo(i)}
 });
 document.addEventListener('keydown',e=>{
@@ -5194,7 +5196,7 @@ function uxTopicShown(mode){
  if(uxIsMobile()){if(!$('#ux-side').classList.contains('ux-drawer-open'))openUxDrawer()}
  else{
   if($('#ux-shell').classList.contains('ux-collapsed'))setUxCollapsed(false);
-  pgTo(mode==='study'?$('#card'):$('#cmp-title'));
+  pgTo(mode==='study'?$('#card'):cmpAnchor());
  }
  requestAnimationFrame(()=>requestAnimationFrame(()=>uxTrees[mode].reveal()));
 }
@@ -5345,7 +5347,7 @@ function showUxAudioError(message){
   if(!mob&&!cmp)return;
   if(mob)closeUxDrawer(false);
   const destination=cmp?$('#cmp-title'):$('#card');
-  if(destination){if(mob){destination.setAttribute('tabindex','-1');destination.focus({preventScroll:true})}pgTo(destination)}
+  if(destination){if(mob){destination.setAttribute('tabindex','-1');destination.focus({preventScroll:true})}pgTo(cmp?cmpAnchor():destination)}
  };
  // Chip chọn trực tiếp (không đi qua cây tìm kiếm)
  // Chọn hoàn tất từ cây tìm kiếm, cả chuột/chạm lẫn phím Enter (TREE2 phát 'treeselect')
